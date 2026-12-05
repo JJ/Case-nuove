@@ -171,6 +171,27 @@ compute_constraint_components <- function(g) {
   data.frame(family = V(g)$name, direct = direct_mean, indirect = indirect_mean, constraint = constraint)
 }
 
+# Best modularity found by Leiden (modularity objective; cluster_leiden defaults to CPM)
+# over several runs, since the algorithm is stochastic
+best_leiden_modularity <- function(g, runs = 5) {
+  max(replicate(runs, {
+    communities <- cluster_leiden(g, objective_function = "modularity", n_iterations = -1)
+    modularity(g, membership(communities))
+  }))
+}
+
+# z-score of the observed modularity against a degree-preserving null model:
+# the same search on `replicates` rewirings that keep the number of partner families
+# of each family. Computed on the binary graph. See also script/modularity-null-model.R
+modularity_vs_null <- function(g, replicates = 50) {
+  if ("weight" %in% edge_attr_names(g)) g <- delete_edge_attr(g, "weight")
+  q_observed <- best_leiden_modularity(g)
+  q_null <- replicate(replicates,
+                      best_leiden_modularity(rewire(g, keeping_degseq(niter = 10 * ecount(g)))))
+  (q_observed - mean(q_null)) / sd(q_null)
+}
+
+set.seed(20260512)
 DEPTH_IN_YEARS <- 75
 @
 
@@ -649,9 +670,11 @@ for (y in window_sequence ) {
   number_of_families <- length(V(marriage_graph)$name)
   families_in_MCC <- length(V(marriage_graph_main)$name)
   percentage_in_MCC <- families_in_MCC/number_of_families  * 100
-  
-  communities <- cluster_leiden(marriage_graph_main, resolution = 1)
-  modularity_score <- modularity(marriage_graph_main, membership(communities))
+
+  # Original: CPM objective by default gives singleton partitions (Q ~ -0.004)
+  # communities <- cluster_leiden(marriage_graph_main, resolution = 1)
+  # modularity_score <- modularity(marriage_graph_main, membership(communities))
+  modularity_score <- modularity_vs_null(marriage_graph_main)
 
   number_of_families_timeline <- rbind( number_of_families_timeline,
                                         data.frame( total_number = number_of_families,
@@ -666,12 +689,25 @@ ggplot( number_of_families_timeline , aes(x=year, y=total_number) ) + geom_line(
   geom_line(data=number_of_families_timeline, aes(y=families_in_MCC)) + theme_minimal()
 
 ggplot( number_of_families_timeline, aes(x=year,y=percentage_in_MCC))+ geom_line()+ theme_minimal()
+
+# modularity now holds the z-score against the degree-preserving null model
+modularity_significant <- number_of_families_timeline$modularity > 2
+# first window from which modularity stays significant until the end of the series
+first_significant_run_year <- number_of_families_timeline$year[
+  max(which(!modularity_significant)) + 1 ]
+gn_results <- read.csv("data/modularity-null-model.csv") # from script/modularity-null-model.R
 @
 
 Figure~\ref{fig:casenuove.cohesiveness.setup} reports the size of the networks across the overlapping time windows. The left panel compares the total number of nodes (cyan line) with the number belonging to the main connected component (black line), while the right panel reports the percentage of families included in the main connected component. In both panels, the horizontal axis corresponds to the last year of each \Sexpr{DEPTH_IN_YEARS}-year window.
 
 Two features stand out in the figure. First, the size of the patrician network enters a period of sharp decline in the second half of the sixteenth century that continues  until 1646, when the admission of new families reverses this trend. Second, except for two brief periods, the main connected component contains {\em all} families present in each time window. Thus, even if political divisions existed, they did not produce a fragmentation of the marriage network into separate components. Families that temporarily fell outside the main connected component remained few in number and were subsequently reabsorbed into it, rather than forming persistent alternative sub-networks.
 
+% SUGGESTED REPLACEMENT for the first sentences of the next paragraph (up to "essentially a single community."); R2 minor comment 3.
+% NOTE: number_of_families_timeline$modularity now holds the z-score against the null model, so the original sentence below prints z-scores, not modularity.
+% To check whether the main connected component is nevertheless divided into communities, we search each window for the partition that maximizes modularity \citep{newman2006modularity}, using the Leiden algorithm \citep{traag2019louvain}. Since maximizing modularity yields positive values even in random networks \citep{guimera2004modularity}, the value obtained is meaningful only when compared with a null model. We therefore apply the same procedure to 50 degree-preserving randomizations of each network, which keep the number of marriage partners of every family but place the ties at random, and report the $z$-score of the observed modularity with respect to this null distribution.
+% The average $z$-score is \Sexpr{round(mean(number_of_families_timeline$modularity),2)} $\pm$ \Sexpr{round(sd(number_of_families_timeline$modularity),2)}, ranging from \Sexpr{round(min(number_of_families_timeline$modularity),2)} to \Sexpr{round(max(number_of_families_timeline$modularity),2)}; observed modularity exceeds the null model ($z > 2$) in only \Sexpr{sum(modularity_significant[number_of_families_timeline$year < first_significant_run_year])} of the \Sexpr{sum(number_of_families_timeline$year < first_significant_run_year)} windows ending before \Sexpr{first_significant_run_year}. During the \emph{grandi curti} monopoly, therefore, the marriage network shows no community structure beyond what the number of ties of each family implies. A Girvan--Newman analysis \citep{girvan2002community} confirms this result: its modularity never exceeds \Sexpr{round(max(gn_results$gn_q),3)}, with most families grouped in a single large community. Accordingly, the marriage network provides little evidence of persistent factional organization at the community level, that is, the whole network is essentially a single community.
+% From the window ending in \Sexpr{first_significant_run_year} onward, however, observed modularity consistently exceeds the null model, although the difference in absolute terms remains small: a weak community structure emerges at the end of the \emph{grandi curti} monopoly.
+% (New bib entries needed: traag2019louvain, guimera2004modularity, girvan2002community.)
 The average modularity \citep{newman2006modularity} for this period is \Sexpr{round(mean(number_of_families_timeline$modularity),3)} $\pm$ \Sexpr{round(sd(number_of_families_timeline$modularity),3)}, ranging from \Sexpr{round(min(number_of_families_timeline$modularity),3)} to \Sexpr{round(max(number_of_families_timeline$modularity),3)}. These values indicate essentially no community structure within the main connected component, which contains nearly all vertices throughout the period. Accordingly, the marriage network provides little evidence of persistent factional organization at the community level, that is, the whole network is essentially a single community. This is consistent with the fact that intra and inter-faction distances are lower than extra-faction distances: factions and the rest of the network are, in fact, entangled inextricably in a high, and increasing, transitivity network during the period in which the {\em grandi curti} dominated the doge's election.
 
 Having established that virtually all families belonged to a single connected component, the next step is to examine how closely they were connected to one another. We begin by measuring proximity using the average shortest path length (ASPL).  For each family, we first compute the average shortest path to a given set of nodes; we then average this quantity over all families belonging to the same faction. Figure~\ref{fig:casenuove.analysis} reports three measures:\begin{itemize}
@@ -764,7 +800,7 @@ transition_year <- data.frame( year= integer(),
                                edge_density = numeric(),
                                average_constraint = numeric(),
                                gini_constraint = numeric(),
-                               modularity = numeric(),
+                               # modularity = numeric(),
                                ratio = numeric()
 )
 
@@ -885,10 +921,11 @@ for (y in window_sequence ) {
   this_edge_density <- edge_density(marriage_graph_main)
   constraints <- constraint( marriage_graph_main)
 
-  communities <- cluster_leiden(marriage_graph_main, resolution = 1)
+  # Unused: CPM objective by default gives singleton partitions; see modularity_vs_null()
+  # communities <- cluster_leiden(marriage_graph_main, resolution = 1)
 
   # 2. Compute Modularity Score (Q)
-  modularity_score <- modularity(marriage_graph_main, membership(communities))
+  # modularity_score <- modularity(marriage_graph_main, membership(communities))
 
   transition_year <- rbind( transition_year,
                             data.frame( year= last_year,
@@ -896,7 +933,7 @@ for (y in window_sequence ) {
                                         edge_density = this_edge_density,
                                         average_constraint = mean(constraints),
                                         gini_constraint = compute_gini( constraints),
-                                        modularity = modularity_score,
+                                        # modularity = modularity_score,
                                         ratio = global_transitivity/this_edge_density)
   )
   
