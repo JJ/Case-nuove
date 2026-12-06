@@ -1,0 +1,323 @@
+% LaTeX rebuttal letter example. 
+% 
+% Copyright 2019 Friedemann Zenke, zenkelab.org
+%
+% Based on examples by Dirk Eddelbuettel, Fran and others from 
+% https://tex.stackexchange.com/questions/2317/latex-style-or-macro-for-detailed-response-to-referee-report
+% 
+% Licensed under cc by-sa 3.0 with attribution required.
+
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{fullpage}
+
+% import Eq and Section references from the main manuscript where needed
+% \usepackage{xr}
+% \externaldocument{manuscript}
+
+% package needed for optional arguments
+\usepackage{xifthen}
+% define counters for reviewers and their points
+\newcounter{reviewer}
+\setcounter{reviewer}{0}
+\newcounter{point}[reviewer]
+\setcounter{point}{0}
+
+% This refines the format of how the reviewer/point reference will appear.
+\renewcommand{\thepoint}{P\,\thereviewer.\arabic{point}} 
+
+% command declarations for reviewer points and our responses
+\newcommand{\reviewersection}{\stepcounter{reviewer} \bigskip \hrule
+                  \section*{Reviewer \thereviewer}}
+
+\newenvironment{point}
+   {\refstepcounter{point} \bigskip \noindent {\textbf{Reviewer~Point~\thepoint} } ---\ }
+   {\par }
+
+\newcommand{\shortpoint}[1]{\refstepcounter{point}  \bigskip \noindent 
+	{\textbf{Reviewer~Point~\thepoint} } ---~#1\par }
+
+\newenvironment{reply}
+   {\medskip \noindent \begin{sf}\textbf{Reply}:\  }
+   {\medskip \end{sf}}
+
+\newcommand{\shortreply}[2][]{\medskip \noindent \begin{sf}\textbf{Reply}:\  #2
+	\ifthenelse{\equal{#1}{}}{}{ \hfill \footnotesize (#1)}%
+	\medskip \end{sf}}
+
+\begin{document}
+
+Dear sirs:
+
+    Please find attached the first revision of the paper
+
+Please find below a point-by-point response to all comments by the reviewers.
+
+\section*{Response to the reviewers}
+
+We would like to thank the editor and reviewers for the attention that our work has received. We will address their concerns next
+
+\reviewersection
+
+\begin{point}
+  \label{pt:1:1}
+  This paper assembles an impressive dataset on the marriage network of the
+Venetian patriciate over more than five centuries (1348 - 1887). Reconstructing
+that record systematically is real work, and the resulting dataset should be
+valuable to researchers interested in the demographic history of the Venetian
+elite. That is a genuine contribution, though I would argue it is primarily a
+contribution to archival research rather than to social network analysis.
+      \end{point}
+
+      \begin{reply}
+        We thank you for these accolades; unfortunately, as indicated in Section
+        3.1,
+        \begin{quote}
+          We rely on three datasets: an existing database of marriages among
+          Venetian nobles, a database of doges elected after 1297, and a third
+          dataset that includes additional information on noble families drawn
+          from secondary sources.
+        \end{quote}
+
+        We have combined, normalized and fixed these datasets, as clearly
+        indicated in that Section.
+        \end{reply}
+
+        \begin{point}
+          The paper centers on a real historical question, the 230-year monopoly of the dogeship by the "grandi curti" (1382-1612) and the debate between a "coordinated conspiracy" explanation and a structural one to explain the monopoly and its end. That is a legitimate and exciting puzzle. Yet, the paper does not resolve it in my opinion. The answer delivered is essentially that the grandi curti held a structural advantage in the marriage network, which then declined. This is a restatement of the phenomenon in network vocabulary, not an explanation. The authors dod not engage with the conspiracy hypothesis (what it actually claims, what the documentary evidence for or against it says, or whether the network findings genuinely adjudicate between the two interpretations). Reading the paper I felt that the historical question was more of a rhetorical frame rather than an analytical one. The canonical work in historical network analysis — Padgett and Ansell on the Medici, Erikson and Bearman on trade routes, Gould on the Paris Commune — does not simply describe networks; it uses network structure to resolve historical puzzles that prior accounts could not explain. This paper does not operate at that level.
+
+The choice to extend the analysis across five hundred years also deserves some scrutiny. The stated research question concerns a phenomenon that runs from 1382 to roughly 1612. Extending the time horizon well beyond that period is not obviously justified by the puzzle, and it carries a real analytical cost: very long time horizons almost structurally favor findings of gradual continuity, smoothing over precisely the kind of historically significant ruptures that would make the analysis interesting. This problem is compounded by the 75-year moving windows, which are wide enough to absorb short-term political shifts in a republic as volatile as Venice. The result is that what may have been politically sudden looks structurally gradual. In contrast, Padgett and Ansell's laser focus on a specific historical episode, i.e., the two decades around the Medici rise, is not incidental to what makes that paper work.
+
+There are also methodological choices that I would like to understand more. In particular:
+1. The analysis rests on the premise that marriage ties proxy for political relationships, but ~9000 marriages are treated as homogeneous units of political alliance without sufficient justification. Marriages were driven by economics, local geography, and family circumstance, not only political strategy, and the paper does not triangulate across multiple relational types as the best work in this tradition does.
+2. The conclusion that brokerage positions became increasingly important for winning the dogeship rests on a significant inferential gap: the authors correlate betweenness centrality in the marriage network with political success but have no electoral data. Where is the evidence supporting the argument that social brokerage translated into actual vote? Correlation after all is not causation....
+3. Finally, aggregating distinct family branches into single "casate" may be hiding exactly the internal fractures within "grandi curti" families that contributed to the monopoly's collapse. I would have liked to see more tests of how this methodological choice drove the structure of the networks.
+
+These are individually manageable problems, but taken together they suggest that the paper's analytical infrastructure is not yet strong enough to support the claims it makes.
+
+Overall, I would encourage the authors to engage more seriously with the historical literature on Venice and to identify two or three specific historical questions that the network data can illuminate. Without that reorientation, the network analysis does very little to further the historical understanding of one of the most consequential polities in early modern Europe.
+\end{point}
+
+% Begin a new reviewer section
+\reviewersection
+
+\begin{point}
+The manuscript uses the Puga and Trefler (2014) dataset of patrician marriages (8,529 marriages,
+1400 to 1650) to ask why a small set of families, the grandi curti, monopolised the dogeship
+from 1382 to 1612, and what changed when the monopoly ended. The authors build 36
+overlapping family-level networks over 75-year windows shifted by five years. They report that
+the grandi curti enjoyed higher closeness and shorter paths to the rest of the patriciate until about
+1555, that this advantage faded as transitivity peaked and the network contracted, and that after
+1612 doges came increasingly from high-betweenness families. They read the 1606 election of
+Leonardo Donà as the first sign of this shift.
+The question in intriguing, the data are rare, and the longitudinal design suits a marriage network
+far better than a single aggregated graph. The paper also writes clearly about Venetian
+institutions. Social Networks readers would value a careful study of closure and brokerage across
+two centuries of elite politics.
+Nonetheless, in its current version, the paper support only partially its central claims. In sum,
+four problems carry most of the weight. First, the closure-to-brokerage argument has no
+theoretical development and compares a faction-level measure in one period with a family-level
+measure in another. Second, every structural measure is reported raw, with no control for family
+size or marriage volume and no null model, so the simpler interpretation could be that
+differences between factions may just reflect demography. Third, consecutive windows share
+about 93% of their marriages, so the series are smooth by construction and their points are far
+from independent; the reported correlations and p-values treat them as independent and therefore
+overstate the evidence. Fourth, the link between network position and doge elections rests on a
+handful of cases and uses windows that include marriages contracted after the elections they are
+meant to explain. I detail these points below, with suggestions that I think the authors can carry
+out with the data they already hold.
+1. The theoretical argument needs building, and the two halves of the story sit at different
+levels of analysis.
+1
+
+The title, abstract and highlights frame the paper as a passage from cohesion and closure to
+structural holes and brokerage. Unfortunately, these passages are undertheorized. Indeed,
+Coleman (1988), Burt (1992, 2005) and the large debate on how closure and brokerage combine
+are missing or cited only in passing.
+The closest precedent cuts against the manuscript's core assumption, and the paper does not
+engage it. Padgett and Ansell (1993) is cited only for the Medici's brokerage. Its central finding
+about closure goes unmentioned: in Florence the dense intermarriage of the oligarchs was a
+liability. With many status equals each consulting its own ties, the oligarchs could not coordinate
+(pp. 1278–1279), while the Medici won from a sparse, star-shaped network. The Medici's
+marriage partners were married to a median of 2 other elite families, against 6.5 for the Santa
+Croce faction leaders. The manuscript treats the same kind of dense structure among the grandi
+curti as the source of their advantage. The authors should explain why closure would help in
+Venice when it hurt in Florence. One plausible answer lies in institutions. Florentine crisis
+mobilization rewarded a single coordinating center, whereas Venetian sortition, repeated
+committees and a 25-of-41 supermajority may have rewarded broad embeddedness. Developed
+in this way, the contrast could become the paper's main theoretical contribution. A related point:
+Venetian electoral rules were designed to prevent a Medici-like concentration of power. A story
+in which single broker families gain influence after 1606 must show how brokerage worked
+within those rules.
+Padgett and Ansell also offer a model for how to argue the case, and three features are missing
+here. First, they name a mechanism (robust action from a position spanning disconnected blocs),
+whereas the manuscript reports associations without a mechanism linking structure to electoral
+success. Second, they explain where the structural holes came from (the post-Ciompi shunning
+of some patricians, oligarch neglect of Santo Spirito, wartime fiscal pressure), whereas here the
+reorganisation is described but its causes appear only briefly in the conclusion. Third, they test
+and reject rival explanations (wealth, status measured by date of first Prior, neighborhood) before
+turning to networks. The present paper tests none: family size, wealth, prior office-holding and
+giovani or vecchi alignment all go unexamined. Where data allow, a second relation would also
+help. Office-holding (as in Baronchelli et al., 2025) or commercial partnerships would let the
+
+2
+
+authors check whether marriage alone stands for political alignment, as Padgett and Ansell
+showed that Medici power came from bridging two networks with different logics.
+The empirical design also changes level halfway through. Sections 4.1 and 4.2 measure the
+grandi curti advantage at the faction level (average closeness, intra- and extra-faction path
+lengths, assortativity). Section 4.3 measures the later advantage at the family level (betweenness
+of individual families). The conclusion that advantage moved from factions to strategically
+placed families follows from this switch in measurement, not from a comparison. I would ask the
+authors to compute the same family-level measures (closeness, betweenness, constraint, effective
+size, k-core membership) for the doge's family at every election, before and after 1612, and to
+compute faction-level summaries for the post-1612 period as well.
+2. Family size and marriage volume confound every comparison.
+Families differ greatly in the number of adult males and therefore in the number of marriages
+they contract. Degree, closeness and betweenness all rise with that number. The Forty Families
+were, by the authors' own account, larger than average (footnote 1 and p. 2). The finding that
+grandi curti and longhi rank above other curti in betweenness (Figure 3) may therefore restate
+family size. The same applies to the faction contrasts in Figures 5 to 7 and 11.
+The authors should (a) report family size, or at least marriage counts per family per window, and
+show how centrality scales with it; (b) compare observed statistics with a null distribution from
+degree-preserving randomization (configuration model or edge swaps on the weighted
+multigraph), so that a faction's closeness or assortativity is read relative to what its families'
+degrees imply; and (c) consider also an ERGM or a weighted stochastic block model per
+window, with faction homophily and family size as terms. This step would also help separate the
+demographic explanation the authors raise in Section 5 (restricted marriage after 1550) from
+strategic choice.
+
+3. Statistical inference on overlapping windows.
+
+3
+
+Consecutive 75-year windows shifted by five years share about 93% of their marriages. The
+series in Figures 4 to 10 are therefore smoothed by construction and strongly autocorrelated. Put
+differently, each network in the paper covers 75 years, and the next one starts 5 years later. Thus,
+two consecutive windows share 70 of their 75 years: about 93% of the marriages are the same.
+The windows ending in 1580 and 1585, for example, both contain everything from 1510 to 1580.
+They differ only by the marriages of 1505–1510, which drop out, and those of 1580–1585, which
+come in. However, the correlations reported on pp. 25 and 29 (closeness changes 0.56 versus
+0.65, assortativity -0.69 versus 0.82) and their p-values treat these points as independent. They
+are not, so the p-values carry no information. A p-value assumes independent observations, but
+these points are near-copies of each other. Across 250 years there are only about three nonoverlapping 75-year windows, so the true number of independent observations is far below the
+number of points plotted. Two smooth series will also correlate strongly just because both trend,
+so the reported p-values (0.036, 0.002) overstate how sure we can be. In addition, the break year
+of 1555 appears to be chosen by inspecting the same series, and the difference between 0.56 and
+0.65 is not tested.
+I suggest the authors (a) use non-overlapping windows, or block bootstrap with blocks at least as
+long as the window, for any inferential claim; (b) locate breakpoints with a formal changepoint
+method (one of the authors' cited works, Merelo-Guervós 2024, already does this for marriage
+counts) rather than by eye; and (c) report confidence bands from the null models in comment 2
+on every time-series figure, so readers can tell signal from noise. Values of assortativity between
+-0.025 and 0.05 (Figure 9) are very small, and the text describes them as preferences without
+showing they differ from zero.
+4. Window length and temporal alignment.
+The 75-year window rests on a claim that marriage ties lasted three generations. The paper
+should show that the main results hold with 25- and 50-year windows and with a decayingweight specification, where older marriages count less.
+More serious is the alignment between networks and elections. The 1550 to 1625 window used
+to argue that Priuli, Donà and Bembo held top betweenness when they won the dogeship (1615,
+1618) includes marriages contracted after those elections. A newly ducal family is an attractive
+4
+
+marriage partner, so position may follow office rather than precede it. Each election should be
+matched to a network built only from marriages before the election date.
+5. The link between network position and doge elections.
+The paper’s central claim concern who became doge. The evidence is a visual reading of Figures
+3 and 11 and a short narrative of the doges after 1606. Nineteen elections under the monopoly
+and eight or nine after allow a simple rank-based test. For each election, the authors could report
+the winning family’s percentile rank on betweenness and closeness in the pre-election network,
+within a comparison pool. The pool could be the Forty Families, all eligible families, or, where
+chronicles record them, the families of the final candidates. They could then compare each
+winner’s rank with what a random draw from the pool would give, and compare ranks before and
+after 1606 or 1612 with an exact or permutation test. A plot of the winner’s percentile across all
+elections would let readers judge the claimed shift directly. If the test cannot separate the two
+periods, the paper should present the brokerage finding as a descriptive pattern, not as an
+established association.
+The case of Leonardo Donà needs the same care. His family already held the dogeship in 1545
+(Francesco Donà), and Figure 11 places Donato near the top of the betweenness distribution in
+1575, well inside the monopoly. If the family also ranked high in 1545, Leonardo’s election in
+1606 cannot mark a new mechanism. The authors should report Donà’s position in the windows
+ending in 1545 and 1606.
+6. Engagement with the historiography of the transition.
+The fourth highlight states that, contrary to the traditional interpretation in Venetian
+historiography, Leonardo Donà’s election in 1606 is the earliest sign of the transition that ended
+the grandi curti monopoly in 1612. The manuscript never says which interpretation it contradicts.
+If the implied target is a reading that dates the turning point to 1612 and Memmo’s election, that
+reading is not the standard one. Historians have long treated the late sixteenth century, and
+Donà’s election in particular, as a political watershed: the rise of the giovani against the vecchi,
+the 1582–1583 reform that curtailed the Council of Ten, and Donà’s leadership of the giovani on
+the eve of the Interdict (Cozzi, 1958, Il doge Nicolò Contarini; Cozzi, 1991, “Donà, Leonardo”,
+Dizionario Biografico degli Italiani; Cozzi, Knapton and Scarabello, 1992). Later work has also
+5
+
+asked how far the giovani actually displaced the vecchi from office (Lowry, 1971). The
+manuscript cites none of this literature. The network evidence may well add to this debate, but
+the authors need to show how. I suggest two steps. First, restate the contribution as a structural
+reading of a transition historians already recognise, and say whether it confirms, refines or
+challenges the giovani/vecchi interpretation. Second, test it: if giovani and vecchi families can be
+identified from the sources, the authors could check whether that division, rather than longhi
+versus curti, organises the marriage network after 1550. Without this engagement, the claim of
+novelty in the fourth highlight should be removed.
+7. Faction definitions and the outcome itself.
+Table 1 lists Cicogna, Ponte and Steno among the ducal families, yet none appears among the
+sixteen grandi curti. So the monopoly was an exclusion of the longhi, not an exclusive hold by
+the grandi curti. This affects RQ1, which asks what made the grandi curti dominant. The authors
+should define the outcome precisely and say how they treat doges from other curti. They should
+also justify fixed fifteenth-century faction labels across 250 years, given that families rose,
+declined and became extinct over this span.
+More generally, the factions are imposed on the network rather than recovered from it. Padgett
+and Ansell (1993) let blockmodels group families by structural equivalence (shared ties to third
+parties) and only then compared the blocks with party membership. Applying a blockmodel or
+another structural-equivalence partition to each window, and comparing it with the longhi and
+curti labels, would show whether these factions occupy distinct positions in the marriage
+network at all, and whether that changes after 1550. The manuscript's own finding of near-zero
+modularity and assortativity suggests that they may not, which would change how the paper's
+results on faction-level cohesion should be read.
+Minor comments
+Network construction and measures
+1. Say how marriages between branches of the same family are treated. Merelo and
+Molinari (2024) show these intra-family links matter; dropping or keeping self-loops
+changes degree, constraint and transitivity.
+
+6
+
+2. State which measures use weights and how. Path lengths use 1/weight (p. 22), giving
+intra-faction ASPL of 0.4 to 0.6, yet p. 24 reads closeness of 0.5 as about two steps,
+which implies unweighted distances. Betweenness, constraint, transitivity and density
+should each be labelled weighted or binary.
+3. Modularity of -0.004 (range -0.013 to 0) cannot come from a community-detection
+algorithm, since an optimised partition has modularity of at least zero. It looks like the
+modularity of the three-faction partition. If so, the text should say this, and it does not
+show that the network lacks community structure. Please run Louvain or Leiden per
+window, or the multislice method of Mucha et al. (2010) that the paper cites but does not
+use, and report the communities found and how they map onto factions.
+4. The "inter-faction" assortativity coefficient (Figure 9) is not a standard measure. Define it
+formally.
+5. Average constraint falls partly because peripheral families with one or two ties drop out
+(p. 27). Report constraint for a fixed set of families present in all windows, or by degree
+class.
+6. The abstract says the network "created structural holes", but Figure 8 shows constraint at
+its minimum around 1615 and rising slightly after. Add direct evidence of holes opening
+(effective size, brokerage roles in the Gould and Fernandez sense, or the share of open
+triads among high-degree families).
+7. Compare intra-faction path lengths across groups of different size (24 longhi, 16 grandi
+curti) with care, ideally against the null distribution from major comment 2.
+Data
+8. Section 3.1 says the period is 1400 to 1650, yet Figures 2 and 3 include a 1350 to 1425
+window. Clarify which data enter that window.
+9. The text says Figure 2 shows six networks; it shows five.
+10. Report how many marriages are dropped by each exclusion rule, and whether undated
+marriages cluster in particular periods or families.
+
+7
+
+
+\end{point}
+
+\begin{reply}
+\end{reply}
+
+
+
+\end{document}
