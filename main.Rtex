@@ -797,6 +797,44 @@ avg_weight_within <- function(graph, vertex_names) {
   mean(edges_within$weight)
 }
 
+# Third-party overlap (R2, structural equivalence): Jaccard index between the sets of
+# families *outside both groups* that each group married into. High values mean both
+# groups connect to the same part of the patriciate, i.e., they do not occupy distinct positions.
+third_party_overlap <- function(graph, set_a, set_b) {
+  outside <- setdiff(V(graph)$name, c(set_a, set_b))
+  partners_of <- function(s) intersect(unique(unlist(lapply(adjacent_vertices(graph, s), names))), outside)
+  partners_a <- partners_of(set_a)
+  partners_b <- partners_of(set_b)
+  all_partners <- union(partners_a, partners_b)
+  if (length(all_partners) == 0) return(NA)
+  length(intersect(partners_a, partners_b)) / length(all_partners)
+}
+
+# Null model: two disjoint random sets with the same sizes and degree profile as the
+# real groups (each member replaced by a family in the closest degree decile).
+overlap_null <- function(graph, set_a, set_b, replicates = 200) {
+  deg_bin <- dplyr::ntile(degree(graph), 10)
+  names(deg_bin) <- V(graph)$name
+  replicate(replicates, {
+    members <- sample(c(set_a, set_b))
+    chosen <- character(0)
+    for (m in members) {
+      pool <- setdiff(names(deg_bin), chosen)
+      gap <- abs(deg_bin[pool] - deg_bin[m])
+      best <- pool[gap == min(gap)]
+      chosen <- c(chosen, best[sample.int(length(best), 1)])
+    }
+    third_party_overlap(graph, chosen[members %in% set_a], chosen[members %in% set_b])
+  })
+}
+
+overlap_timeline <- data.frame( year = integer(),
+                                observed = numeric(),
+                                null_mean = numeric(),
+                                null_low = numeric(),
+                                null_high = numeric(),
+                                z = numeric() )
+
 transition_year <- data.frame( year= integer(),
                                global_transitivity = numeric(),
                                edge_density = numeric(),
@@ -860,6 +898,16 @@ for (y in window_sequence ) {
   mean_longhi_congiurati <- mean( distances_longhi_congiurati )
 
   clique_index_congiurati <- mean_congiurati_non_congiurati - mean_congiurati_congiurati
+
+  observed_overlap <- third_party_overlap(marriage_graph_main, vertices_congiurati$name, vertices_longhi$name)
+  null_overlap <- overlap_null(marriage_graph_main, vertices_congiurati$name, vertices_longhi$name)
+  overlap_timeline <- rbind( overlap_timeline,
+                             data.frame( year = last_year,
+                                         observed = observed_overlap,
+                                         null_mean = mean(null_overlap, na.rm = TRUE),
+                                         null_low = quantile(null_overlap, 0.025, na.rm = TRUE),
+                                         null_high = quantile(null_overlap, 0.975, na.rm = TRUE),
+                                         z = (observed_overlap - mean(null_overlap, na.rm = TRUE)) / sd(null_overlap, na.rm = TRUE) ) )
 
   number_of_marriages <- rbind( number_of_marriages,
                                 data.frame( year=last_year,
@@ -1058,9 +1106,26 @@ A second feature of the figure is the common temporal pattern shared by all five
 Third, the extra-faction ASPL suggests a gradual change in the relative position of the two factions within the broader network. During the first part of the period, the \emph{grandi curti} maintain a slight advantage, being on average closer to families outside their own faction. This advantage disappears towards the end of the sixteenth century, when the \emph{longhi} become marginally better connected to the rest of the network. 
 A more striking change occurs around \Sexpr{first_period}, when the inter-faction ASPL falls below the intra-faction ASPL of the \emph{grandi curti}. After an inversion in the next period, during \Sexpr{last_period} a \emph{grandi curti} family is, on average, closer to a \emph{longhi} family than to another family within its own faction. This crossover points to a profound reorganization of the marriage network, suggesting that the structural separation between the two elite factions had largely disappeared.
 
-These results indicate that the \emph{grandi curti} initially occupied a structurally advantageous position within the marriage network, a position that may have facilitated the formation of the broad coalitions required to sustain their long-standing monopoly over the dogeship. They also point to a gradual weakening of this advantage around the turn of the seventeenth century through changes that could help explain the end of that monopoly. 
+These results indicate that the \emph{grandi curti} initially occupied a structurally advantageous position within the marriage network, a position that may have facilitated the formation of the broad coalitions required to sustain their long-standing monopoly over the dogeship. They also point to a gradual weakening of this advantage around the turn of the seventeenth century through changes that could help explain the end of that monopoly.
 
-Since the ASPL captures only one aspect of network structure, however, these conclusions remain tentative. A complementary perspective is provided by normalized closeness centrality \citep{freeman1979,wasserman1994} which measures the overall proximity of each family to the rest of the marriage network. We first compare the average closeness of the two factions and then examine the distribution of closeness values within each group. Unlike the intra- and extra-faction ASPL, which separately measure proximity within the faction and to the rest of the network, average closeness centrality summarizes both dimensions by providing a single measure of a faction's overall proximity to the network.
+<<casenuove.overlap, echo=F, message=F, fig.cap="Overlap (Jaccard index) between the sets of families outside both groups married by the \\emph{grandi curti} and by the \\emph{longhi} (solid line), compared with 200 pairs of random disjoint sets of the same size and degree profile (dashed line: mean; shaded band: 95\\% interval).", fig.height=3.5, fig.pos="h!tb">>=
+ggplot(overlap_timeline, aes(x = year)) +
+  geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "grey80", alpha = 0.6) +
+  geom_line(aes(y = null_mean), color = "grey40", linetype = "dashed") +
+  geom_line(aes(y = observed), color = "goldenrod") +
+  labs(x = "Year", y = "Third-party overlap (Jaccard)") +
+  theme_minimal()
+
+# Summary variables
+overlap_mean_z <- mean(overlap_timeline$z, na.rm = TRUE)
+overlap_windows_below_null <- sum(overlap_timeline$observed < overlap_timeline$null_low, na.rm = TRUE)
+overlap_windows_above_null <- sum(overlap_timeline$observed > overlap_timeline$null_high, na.rm = TRUE)
+overlap_trend <- cor.test(overlap_timeline$year, overlap_timeline$observed)
+@
+
+Since neither modularity nor assortativity can detect groups that differ in \emph{whom} they marry rather than in whether they marry among themselves, we also check whether the two factions occupied distinct positions in the network, in the sense of structural equivalence \citep{10.2307/2781822}, that is, whether they married into significantly different sets of families. For each window we compute the overlap (Jaccard index) between the sets of families, outside both factions, that married into the \emph{grandi curti} and into the \emph{longhi}, and compare it with pairs of random disjoint sets of the same size and degree profile. As shown in Figure~\ref{fig:casenuove.overlap}, it almost always falls within the 95\% interval of the random equivalent model except, by the end of the period when it falls at the margin of the random interval. The two factions therefore drew their marriage partners from the same part of the patriciate, and do not occupy distinct structural positions.% We might add, disproving again the {\em ducal party} hypothesis if we were 
+
+Since the marrying patterns and ASPL capture only one aspect of network structure, however, these conclusions remain tentative. A complementary perspective is provided by normalized closeness centrality \citep{freeman1979,wasserman1994} which measures the overall proximity of each family to the rest of the marriage network. We first compare the average closeness of the two factions and then examine the distribution of closeness values within each group. Unlike the intra- and extra-faction ASPL, which separately measure proximity within the faction and to the rest of the network, average closeness centrality summarizes both dimensions by providing a single measure of a faction's overall proximity to the network.
 
 <<casenuove.closeness, warning=FALSE, echo=F, message=F, fig.cap="Evolution of closeness centrality over time.", fig.height=3, fig.pos="h!tb">>=
 ggplot( network_measures_year, aes(x = year)) +
