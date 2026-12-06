@@ -303,12 +303,23 @@ changes degree, constraint and transitivity.
 intra-faction ASPL of 0.4 to 0.6, yet p. 24 reads closeness of 0.5 as about two steps,
 which implies unweighted distances. Betweenness, constraint, transitivity and density
 should each be labelled weighted or binary.
+
+\begin{point}
 3. Modularity of -0.004 (range -0.013 to 0) cannot come from a community-detection
 algorithm, since an optimised partition has modularity of at least zero. It looks like the
 modularity of the three-faction partition. If so, the text should say this, and it does not
 show that the network lacks community structure. Please run Louvain or Leiden per
 window, or the multislice method of Mucha et al. (2010) that the paper cites but does not
 use, and report the communities found and how they map onto factions.
+\end{point}
+
+\begin{reply}
+We have change completely this paragraph, using Louvain, and comparing actual
+factionalization to a null model. It still shows, on average, no real community
+structure, although the new study highlights some differences that we will show elsewhere.
+  \end{reply}
+
+\begin{point}
 4. The "inter-faction" assortativity coefficient (Figure 9) is not a standard measure. Define it
 formally.
 5. Average constraint falls partly because peripheral families with one or two ties drop out
@@ -331,7 +342,7 @@ window. Clarify which data enter that window.
 
 \begin{reply}
   It's now computed automatically from the length of the sequence. It should
-  read the number of networks that are actually in the paper, as a number
+  read the number of networks that are actually in the paper, as a number.
 \end{reply}
 
 
