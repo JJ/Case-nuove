@@ -542,7 +542,8 @@ for (y in window_sequence ) {
         vertex.color = V(marriage_graph)$color,
         edge.width = E(marriage_graph)$weight,
         edge.color = adjustcolor("darkblue", alpha.f = 0.3),
-        layout = layout_with_kk,
+        # layout = layout_with_kk,  # KK reads the "weight" attribute as edge length
+        layout = layout_with_kk(marriage_graph_main, weights = E(marriage_graph_main)$distances),
         main = paste("Marriage Network from", y, "to", last_year)
   )
   graph_list[[list_index]] <- marriage_graph
@@ -552,7 +553,8 @@ for (y in window_sequence ) {
                              data.frame( dates = paste(y, "-", last_year),
                                          average_degree = mean(degree(marriage_graph_main)),
                                          average_clustering_coefficient = mean(transitivity(marriage_graph_main)),
-                                         average_closeness = mean(closeness(marriage_graph_main))
+                                         # average_closeness = mean(closeness(marriage_graph_main))
+                                         average_closeness = mean(closeness(marriage_graph_main, weights = E(marriage_graph_main)$distances))
                                          )
                              )
 }
@@ -567,7 +569,8 @@ Finally, there is little visual evidence of clear factionalization. In none of t
  <<casenuove.betweenness, echo=F,fig.cap="Betweenness centrality by rank across the five overlapping periods. Node colors are as in Figure~\\ref{fig:casenuove.graphs}; larger square nodes denote \\emph{ducali} families.", out.width="50%", fig.show="hold", fig.height=5.75>>=
 initial_year <- INITIAL_YEAR_OVERVIEW
 for (graph in graph_list) {
-  V(graph)$betweenness = betweenness(graph)
+  # V(graph)$betweenness = betweenness(graph)
+  V(graph)$betweenness = betweenness(graph, weights = E(graph)$distances)
   betweenness_df <- data.frame( family= V(graph)$name, 
                                 betweenness = V(graph)$betweenness,
                                 color=V(graph)$color,
@@ -952,7 +955,8 @@ for (y in window_sequence ) {
                                                  year = last_year ))
 
   # 1. Calculate closeness as a named vector
-  closeness_scores <- closeness(marriage_graph_main, normalized=T)
+  # closeness_scores <- closeness(marriage_graph_main, normalized=T)
+  closeness_scores <- closeness(marriage_graph_main, weights = E(marriage_graph_main)$distances, normalized=T)
 
   # 2. Match the scores to the names/rownames of your data frames
   closeness_congiurati <- mean(closeness_scores[vertices_congiurati$name], na.rm = TRUE)
@@ -961,7 +965,8 @@ for (y in window_sequence ) {
                              data.frame( year= last_year,
                                          closeness_congiurati= closeness_congiurati,
                                          closeness_longhi = closeness_longhi,
-                                         diameter = diameter( marriage_graph_main),
+                                         # diameter = diameter( marriage_graph_main),
+                                         diameter = diameter( marriage_graph_main, weights = E(marriage_graph_main)$distances),
                                          clustering_coefficient = transitivity(marriage_graph_main)
                                          )
                              )
@@ -1265,6 +1270,7 @@ influential_year_regular <- network_measures_year %>%
 
 @
 
+% After fixing closeness, this has changed completely. The next three paragraphs need to change. 
 Figure~\ref{fig:casenuove.closeness} reports the average closeness centrality of the two dominant factions, the \emph{grandi curti} (red line) and the \emph{longhi} (gold line). Values remain relatively high throughout the period: An average closeness of about 0.5 implies that, on average, any family could reach another in approximately two steps within the main connected component, which, as shown in Figure~\ref{fig:casenuove.cohesiveness.setup}, contains virtually all families throughout the period.
 
 The figure again reveals a marked change around the middle of the sixteenth century. Until \Sexpr{closeness_crossover_year}, the \emph{grandi curti} exhibit consistently higher closeness centrality than the \emph{longhi}, allowing them to reach the rest of the patriciate through shorter paths. This advantage disappears right before \Sexpr{closeness_crossover_year}, after a sharp decline in the closeness of the \emph{grandi curti}. From that point onward, closeness shows an overall increasing trend for both factions, with the \emph{longhi} maintaining a slight advantage until the two series converge towards the end of the period.
@@ -1297,6 +1303,7 @@ for (last_year in years_of_interest) {
 
   E(marriage_graph)$weight <- 1
   marriage_graph <- simplify(marriage_graph, edge.attr.comb = "sum")
+  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
 
   V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi",
                               ifelse(V(marriage_graph)$name %in% curti_congiurati, "Grandi Curti", "Curti"))
@@ -1305,8 +1312,10 @@ for (last_year in years_of_interest) {
   main_id <- which.max(table(component))
   marriage_graph_main <- induced_subgraph(marriage_graph, which(component == main_id))
 
-  closeness_scores <- closeness(marriage_graph_main, normalized = TRUE)
-  betweenness_scores <- betweenness(marriage_graph_main)
+  # closeness_scores <- closeness(marriage_graph_main, normalized = TRUE)
+  # betweenness_scores <- betweenness(marriage_graph_main)
+  closeness_scores <- closeness(marriage_graph_main, weights = E(marriage_graph_main)$distances, normalized = TRUE)
+  betweenness_scores <- betweenness(marriage_graph_main, weights = E(marriage_graph_main)$distances)
 
   closeness_snapshots <- rbind(closeness_snapshots, data.frame(
     family = V(marriage_graph_main)$name,
@@ -1339,6 +1348,7 @@ ggplot(closeness_snapshots, aes(x = closeness, fill = Faction, color = Faction))
 
 Average values, however, provide only a partial picture. Since each faction comprises many families, it is also useful to examine the distribution of closeness centrality within each group. Figure~\ref{fig:casenuove.closeness.histo} shows the density of closeness centrality for the \emph{longhi} and the \emph{grandi curti} in three representative years: \Sexpr{paste(years_of_interest, collapse=", ")}. 
 
+% This has changed also. Not so completely, but the details are wrong. We need to change the next paragraphs.
 In 1500, the two distributions are relatively compact and approximately bell-shaped, with the \emph{grandi curti} centered at slightly higher values of closeness than the \emph{longhi}. By \Sexpr{years_of_interest[2]}, when the \emph{longhi} had already overtaken the \emph{grandi curti} in average closeness, the picture has changed substantially. Both distributions become increasingly right-skewed and develop multiple peaks, indicating the emergence of subgroups of families with relatively high closeness and a more differentiated internal structure within each faction. 
 In \Sexpr{years_of_interest[3]}, the average values have largely converged, with the \emph{longhi} retaining only a slight advantage. Although both factions retain a heterogeneous internal structure, their distributions become increasingly similar. This suggests that average closeness alone provides only a partial description of the structural differences between the two factions.
 
@@ -1519,7 +1529,7 @@ To complement the structural measures discussed above, Figure~\ref{fig:casenuove
 These absolute counts provide a demographic context for the structural changes identified above. They show that the convergence in proximity and factional mixing developed during a prolonged expansion of marriage activity and continued as the overall number of marriages began to contract. The slightly different timing of the peaks also reinforces the conclusion that the reorganization of the network was gradual rather than concentrated around a single turning point.
 
 
-<<casenuove.betweenness.evolution, echo=F, fig.cap = "Distribution of betweenness in two points in the evolution of the network. Solid line indicates median values peer faction.", fig.pos="h!tb">>=
+<<casenuove.betweenness.evolution, echo=F, fig.cap = "Distribution of betweenness in two points in the evolution of the network. Solid line indicates median values per faction.", fig.pos="h!tb">>=
 group_stats <- closeness_snapshots %>%
   group_by(year, Faction) %>%
   summarise(
@@ -1529,16 +1539,26 @@ group_stats <- closeness_snapshots %>%
   )
 
 # Base density estimate, just to auto-scale how far below the axis labels sit
-approx_max_density <- max(density(closeness_snapshots$betweenness, na.rm = TRUE)$y)
+# approx_max_density <- max(density(closeness_snapshots$betweenness, na.rm = TRUE)$y)
+# With scale_x_log10() geom_density is computed on log10(x), so estimate it on that scale
+positive_betweenness <- closeness_snapshots$betweenness[closeness_snapshots$betweenness > 0]
+approx_max_density <- max(density(log10(positive_betweenness), na.rm = TRUE)$y)
 label_offset <- 0.35 * approx_max_density   # how far above/below the axis labels sit
 
-top5_betweenness <- closeness_snapshots %>%
+TOP_SIZE <- 10
+top_betweenness <- closeness_snapshots %>%
   group_by(year) %>%
-  slice_max(betweenness, n = 5, with_ties = FALSE) %>%
+  slice_max(betweenness, n = TOP_SIZE, with_ties = FALSE) %>%
+  # Alternate sides by rank along the x axis, so neighbouring names don't overlap;
+  # faction is shown by label color only
+  arrange(betweenness, .by_group = TRUE) %>%
   mutate(
-    label_y = ifelse(Faction == "Longhi", -label_offset, label_offset),
+    # label_y = ifelse(Faction == "Longhi", -label_offset, label_offset),
+    label_side = ifelse(row_number() %% 2 == 1, 1, -1),
+    label_y = label_side * label_offset,
     label_color = ifelse(Faction == "Longhi", "goldenrod", "red"),
-    label_angle = ifelse(Faction == "Longhi", -90, 90)
+    # label_angle = ifelse(Faction == "Longhi", -90, 90)
+    label_angle = ifelse(label_side < 0, -90, 90)
   ) %>%
   ungroup()
 
@@ -1546,7 +1566,7 @@ years_to_keep <- c(1575, 1625)
 
 closeness_snapshots_filtered <- closeness_snapshots %>% filter(year %in% years_to_keep)
 group_stats_filtered         <- group_stats %>% filter(year %in% years_to_keep)
-top5_betweenness_filtered    <- top5_betweenness %>% filter(year %in% years_to_keep)
+top_betweenness_filtered    <- top_betweenness %>% filter(year %in% years_to_keep)
 
 ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color = Faction)) +
   geom_density(alpha = 0.4, linewidth = 0.8) +
@@ -1554,21 +1574,25 @@ ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color 
   geom_vline(data = group_stats_filtered, aes(xintercept = median_betweenness, color = Faction),
              linewidth = 0.8, show.legend = FALSE) +
   geom_segment(
-    data = top5_betweenness_filtered,
+    data = top_betweenness_filtered,
     aes(x = betweenness, xend = betweenness, y = 0, yend = label_y * 0.3),
-    color = top5_betweenness_filtered$label_color, linewidth = 0.3, alpha = 0.6
+    color = top_betweenness_filtered$label_color, linewidth = 0.3, alpha = 0.6
   ) +
   geom_text(
-    data = top5_betweenness_filtered,
-    aes(x = betweenness, y = label_y, label = family, angle = label_angle),
-    color = top5_betweenness_filtered$label_color,
-    size = 3, fontface = "bold", hjust = 0.5, vjust = 0.5
+    data = top_betweenness_filtered,
+    # aes(x = betweenness, y = label_y, label = family, angle = label_angle),
+    # Anchor each label at the end of its segment and let it grow away from the axis
+    aes(x = betweenness, y = label_y * 0.3, label = family, angle = label_angle),
+    color = top_betweenness_filtered$label_color,
+    # size = 3, fontface = "bold", hjust = 0.5, vjust = 0.5
+    size = 3, fontface = "bold", hjust = 0, vjust = 0.5
   ) +
   facet_wrap(~ year, ncol = 1) +
   scale_fill_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
   scale_color_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
   labs(x = "Betweenness centrality", y = "Density") +
   coord_cartesian(clip = "off") +
+  scale_x_log10()+
   theme_minimal() +
   theme(plot.margin = margin(30, 10, 60, 10),
         legend.position = "none")
@@ -1576,7 +1600,11 @@ ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color 
 
 \subsection{Brokerage and Political Influence}\label{ssec:brokerage}
 
+% All this has changed completely too. Again, not the big picture, but the details.
 The preceding analyses have shown that the structural advantage initially enjoyed by the \emph{grandi curti} gradually diminished as the marriage network became more cohesive and the distinction between the two principal factions weakened. This raises a final question: once this faction-level advantage had largely disappeared, did the network begin to favor a different type of structural position? To address this issue,  Figure~\ref{fig:casenuove.betweenness.evolution} compares the distribution of betweenness centrality by faction in two representative network snapshots: \Sexpr{years_to_keep[1]}, during the transition identified in the previous sections, and \Sexpr{years_to_keep[2]}, after the main structural changes had taken place. The vertical lines indicate the median betweenness of each faction, while the labels identify the five families with the highest betweenness in each period. Those above the axis belong to the \emph{grandi curti} and those below it to the \emph{longhi}, using the corresponding faction colors (red and gold).
+% Suggested replacement, since labels now alternate above/below the axis by rank to avoid overlap:
+% Labels alternate above and below the axis to avoid overlap; their color indicates the faction (red for the \emph{grandi curti}, gold for the \emph{longhi}).
+% Also: the text says "five families" but TOP_SIZE is 10 in the chunk.
 
 The two distributions display a substantial overlap in both periods; their median values nevertheless diverge over time, with the \emph{longhi} exceeding the \emph{grandi curti} by a wider margin in \Sexpr{years_to_keep[2]} than in \Sexpr{years_to_keep[1]}, indicating that brokerage positions became relatively more common among the former. The figure further shows that the families occupying the highest betweenness positions belong to both factions and reveals a considerable turnover among the principal brokers: only Donato and Zorzi remain among the leading families across the two snapshots, while most of the highest-betweenness positions are occupied by different families fifty years later.
 
@@ -1650,6 +1678,7 @@ two_family_analysis <- function( year, casata_1, casata_2) {
 
   E(marriage_graph)$weight <- 1
   marriage_graph <- simplify(marriage_graph, edge.attr.comb = "sum")
+  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
 
   V(marriage_graph)$Faction <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% curti_congiurati, "Grandi Curti", "Curti"))
 
@@ -1657,7 +1686,8 @@ two_family_analysis <- function( year, casata_1, casata_2) {
                                     "gold",
                                     ifelse(V(marriage_graph)$Faction=="Grandi Curti","red","darkgray"))
 
-  closeness_scores <- closeness(marriage_graph, normalized=T)
+  # closeness_scores <- closeness(marriage_graph, normalized=T)
+  closeness_scores <- closeness(marriage_graph, weights = E(marriage_graph)$distances, normalized=T)
   V(marriage_graph)$closeness <- closeness_scores[V(marriage_graph)$name]
 
   casata_1_closeness <- closeness_scores[casata_1]
