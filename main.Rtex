@@ -526,7 +526,7 @@ for (y in window_sequence ) {
   V(marriage_graph)$types_quaranta <- ifelse(V(marriage_graph)$InQuaranta == TRUE, 1,2)
   assortativity_quaranta <- assortativity_nominal(marriage_graph, V(marriage_graph)$types_quaranta, directed = FALSE)
 
-  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
+  E(marriage_graph)$distances <- 1
   V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% ducali, "Ducali", "Corti"))
   V(marriage_graph)$color <- ifelse(V(marriage_graph)$Group == "Longhi",
                                     "gold",
@@ -666,7 +666,7 @@ for (y in window_sequence ) {
   
   E(marriage_graph)$weight <- 1
   marriage_graph <- simplify(marriage_graph, edge.attr.comb = "sum")
-  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
+  E(marriage_graph)$distances <- 1
 
   V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% ducali, "Ducali", "Corti"))
 
@@ -862,7 +862,7 @@ for (y in window_sequence ) {
 
   E(marriage_graph)$weight <- 1
   marriage_graph <- simplify(marriage_graph, edge.attr.comb = "sum")
-  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
+  E(marriage_graph)$distances <- 1
 
   V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% curti_congiurati, "Curti Congiurati", "Curti"))
 
@@ -1305,7 +1305,7 @@ for (last_year in years_of_interest) {
 
   E(marriage_graph)$weight <- 1
   marriage_graph <- simplify(marriage_graph, edge.attr.comb = "sum")
-  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
+  E(marriage_graph)$distances <- 1
 
   V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi",
                               ifelse(V(marriage_graph)$name %in% curti_congiurati, "Grandi Curti", "Curti"))
@@ -1594,7 +1594,6 @@ ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color 
   scale_color_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
   labs(x = "Betweenness centrality", y = "Density") +
   coord_cartesian(clip = "off") +
-  scale_x_log10()+
   theme_minimal() +
   theme(plot.margin = margin(30, 10, 60, 10),
         legend.position = "none")
@@ -1680,7 +1679,7 @@ two_family_analysis <- function( year, casata_1, casata_2) {
 
   E(marriage_graph)$weight <- 1
   marriage_graph <- simplify(marriage_graph, edge.attr.comb = "sum")
-  E(marriage_graph)$distances <- 1 / E(marriage_graph)$weight
+  E(marriage_graph)$distances <- 1
 
   V(marriage_graph)$Faction <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% curti_congiurati, "Grandi Curti", "Curti"))
 
