@@ -1543,9 +1543,20 @@ group_stats <- closeness_snapshots %>%
 # Base density estimate, just to auto-scale how far below the axis labels sit
 # approx_max_density <- max(density(closeness_snapshots$betweenness, na.rm = TRUE)$y)
 # With scale_x_log10() geom_density is computed on log10(x), so estimate it on that scale
-positive_betweenness <- closeness_snapshots$betweenness[closeness_snapshots$betweenness > 0]
-approx_max_density <- max(density(log10(positive_betweenness), na.rm = TRUE)$y)
-label_offset <- 0.35 * approx_max_density   # how far above/below the axis labels sit
+# positive_betweenness <- closeness_snapshots$betweenness[closeness_snapshots$betweenness > 0]
+# approx_max_density <- max(density(log10(positive_betweenness), na.rm = TRUE)$y)
+# label_offset <- 0.35 * approx_max_density   # how far above/below the axis labels sit
+# Linear x scale: densities are per unit of betweenness, so take the peak of the tallest
+# per-faction curve actually drawn (same default bandwidth as geom_density)
+years_to_keep <- c(1575, 1625)
+approx_max_density <- closeness_snapshots %>%
+  filter(year %in% years_to_keep, !is.na(betweenness)) %>%
+  group_by(year, Faction) %>%
+  filter(n() > 1) %>%
+  summarise(max_density = max(density(betweenness)$y), .groups = "drop") %>%
+  pull(max_density) %>%
+  max()
+label_offset <- 0.1 * approx_max_density   # length of the label segments
 
 TOP_SIZE <- 10
 top_betweenness <- closeness_snapshots %>%
@@ -1558,13 +1569,12 @@ top_betweenness <- closeness_snapshots %>%
     # label_y = ifelse(Faction == "Longhi", -label_offset, label_offset),
     label_side = ifelse(row_number() %% 2 == 1, 1, -1),
     label_y = label_side * label_offset,
-    label_color = ifelse(Faction == "Longhi", "goldenrod", "red"),
+    # Darker shades than the fills, so names stay readable on the white label frames
+    label_color = ifelse(Faction == "Longhi", "darkgoldenrod", "red3"),
     # label_angle = ifelse(Faction == "Longhi", -90, 90)
     label_angle = ifelse(label_side < 0, -90, 90)
   ) %>%
   ungroup()
-
-years_to_keep <- c(1575, 1625)
 
 closeness_snapshots_filtered <- closeness_snapshots %>% filter(year %in% years_to_keep)
 group_stats_filtered         <- group_stats %>% filter(year %in% years_to_keep)
@@ -1577,17 +1587,20 @@ ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color 
              linewidth = 0.8, show.legend = FALSE) +
   geom_segment(
     data = top_betweenness_filtered,
-    aes(x = betweenness, xend = betweenness, y = 0, yend = label_y * 0.3),
+    aes(x = betweenness, xend = betweenness, y = 0, yend = label_y ),
     color = top_betweenness_filtered$label_color, linewidth = 0.3, alpha = 0.6
   ) +
-  geom_text(
+  # White-filled frames with a faction-colored border, so names stand out over the
+  # densities and median lines of both factions
+  geom_label(
     data = top_betweenness_filtered,
-    # aes(x = betweenness, y = label_y, label = family, angle = label_angle),
     # Anchor each label at the end of its segment and let it grow away from the axis
-    aes(x = betweenness, y = label_y * 0.3, label = family, angle = label_angle),
+    aes(x = betweenness, y = label_y, label = family, angle = label_angle),
     color = top_betweenness_filtered$label_color,
-    # size = 3, fontface = "bold", hjust = 0.5, vjust = 0.5
-    size = 3, fontface = "bold", hjust = 0, vjust = 0.5
+    fill = "white", alpha = 0.9, linewidth = 0.4,
+    label.padding = unit(0.12, "lines"), label.r = unit(0.1, "lines"),
+    size = 3, fontface = "bold", hjust = 0, vjust = 0.5,
+    inherit.aes = FALSE
   ) +
   facet_wrap(~ year, ncol = 1) +
   scale_fill_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
