@@ -1272,8 +1272,85 @@ influential_year_regular <- network_measures_year %>%
 
 @
 
-% After fixing closeness, this has changed completely. The next three paragraphs need to change. 
-Figure~\ref{fig:casenuove.closeness} reports the average closeness centrality of the two dominant factions, the \emph{grandi curti} (red line) and the \emph{longhi} (gold line). Values remain relatively high throughout the period: An average closeness of about 0.5 implies that, on average, any family could reach another in approximately two steps within the main connected component, which, as shown in Figure~\ref{fig:casenuove.cohesiveness.setup}, contains virtually all families throughout the period.
+Figure~\ref{fig:casenuove.closeness} reports the average closeness centrality of the two dominant factions, the \emph{grandi curti} (red line) and the \emph{longhi} (gold line). Values remain relatively low (indicating a short distance from the faction to the rest) throughout the period: An average closeness of about 0.5 implies that, on average, any family could reach another in approximately two steps within the main connected component, which, as shown in Figure~\ref{fig:casenuove.cohesiveness.setup}, contains virtually all families throughout the period.
+
+<<casenuove.closeness.null, echo=F, message=F, warning=F, fig.cap="Average closeness centrality of the \\emph{grandi curti} (red) and the \\emph{longhi} (gold) (solid lines), compared with pseudo-factions of the same size in which each family is replaced by a random family of the same size decile (dark red dashed and dark gold dot-dashed lines: mean; shaded bands: 95\\% interval). Dots mark windows where the observed value lies outside the band.", fig.height=3, fig.pos="h!tb">>=
+# Precomputed by script/faction-size-null-model.R (1000 replicates); binary distances, as above
+closeness_null_bands <- read.csv("data/faction-size-null-bands.csv") %>%
+  filter(mode == "binary")
+closeness_null_correlations <- read.csv("data/faction-size-null-correlations.csv") %>%
+  filter(mode == "binary")
+
+closeness_null_series <- c(gc = "Grandi Curti", l = "Longhi", diff = "Grandi Curti - Longhi")
+closeness_null_long <- bind_rows(lapply(names(closeness_null_series), function(prefix) {
+  col <- paste0(prefix, "_closeness")
+  data.frame(year = closeness_null_bands$year,
+             series = closeness_null_series[[prefix]],
+             observed = closeness_null_bands[[col]],
+             null_mean = closeness_null_bands[[paste0(col, "_null_mean")]],
+             null_low = closeness_null_bands[[paste0(col, "_null_low")]],
+             null_high = closeness_null_bands[[paste0(col, "_null_high")]],
+             z = closeness_null_bands[[paste0(col, "_z")]])
+}))
+closeness_null_long$outside <- closeness_null_long$observed < closeness_null_long$null_low |
+  closeness_null_long$observed > closeness_null_long$null_high
+
+# Both factions in the same panel, so that the crossover shows against the size-matched bands
+closeness_null_factions <- closeness_null_long %>%
+  filter(series %in% closeness_null_series[c("gc", "l")])
+ggplot(closeness_null_factions, aes(x = year, color = series, fill = series)) +
+  geom_ribbon(aes(ymin = null_low, ymax = null_high), alpha = 0.15, color = NA) +
+  # geom_line(aes(y = null_mean), linetype = "dashed", linewidth = 0.4) +  # both null means indistinguishable
+  # Null means: darker shades and different dash patterns, so they stay visible where they overlap
+  geom_line(data = function(d) d[d$series == "Grandi Curti", ], aes(y = null_mean),
+            color = "darkred", linetype = "dashed", linewidth = 0.5) +
+  geom_line(data = function(d) d[d$series == "Longhi", ], aes(y = null_mean),
+            color = "darkgoldenrod", linetype = "dotdash", linewidth = 0.5) +
+  geom_line(aes(y = observed)) +
+  geom_point(data = function(d) d[d$outside, ], aes(y = observed), size = 1.2) +
+  scale_color_manual(name = NULL, values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
+  scale_fill_manual(name = NULL, values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
+  labs(x = "Year", y = "Average closeness centrality") +
+  theme_minimal()
+
+# Summary variables
+closeness_null_windows <- nrow(closeness_null_bands)
+closeness_null_summary <- closeness_null_long %>%
+  group_by(series) %>%
+  summarise(above = sum(observed > null_high, na.rm = TRUE),
+            below = sum(observed < null_low, na.rm = TRUE),
+            mean_z = mean(z, na.rm = TRUE),
+            first_outside = if (any(outside, na.rm = TRUE)) min(year[outside], na.rm = TRUE) else NA,
+            last_outside = if (any(outside, na.rm = TRUE)) max(year[outside], na.rm = TRUE) else NA,
+            .groups = "drop")
+closeness_null_gc <- closeness_null_summary %>% filter(series == closeness_null_series[["gc"]])
+closeness_null_l <- closeness_null_summary %>% filter(series == closeness_null_series[["l"]])
+closeness_null_diff <- closeness_null_summary %>% filter(series == closeness_null_series[["diff"]])
+# Synchronization of changes, tested against the same pseudo-factions (valid with overlapping windows)
+closeness_null_p <- setNames(closeness_null_correlations$p_value, closeness_null_correlations$statistic)
+closeness_null_r <- setNames(closeness_null_correlations$null_mean, closeness_null_correlations$statistic)
+@
+
+<<casenuove.closeness.null.diff, echo=F, message=F, warning=F, fig.cap="Difference between the average closeness centrality of the \\emph{grandi curti} and that of the \\emph{longhi} (solid line), compared with the difference between two size-matched pseudo-factions (dashed line: mean; shaded band: 95\\% interval). Negative values: the \\emph{longhi} are closer to the rest of the network. Dots mark windows where the observed difference lies outside the band.", fig.height=3, fig.pos="h!tb">>=
+closeness_null_gap <- closeness_null_long %>%
+  filter(series == closeness_null_series[["diff"]])
+ggplot(closeness_null_gap, aes(x = year)) +
+  geom_hline(yintercept = 0, color = "grey50") +
+  geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "grey70", alpha = 0.4) +
+  geom_line(aes(y = null_mean), linetype = "dashed", linewidth = 0.4, color = "grey30") +
+  geom_line(aes(y = observed), color = "darkred") +
+  geom_point(data = function(d) d[d$outside, ], aes(y = observed), color = "darkred", size = 1.2) +
+  labs(x = "Year", y = "Closeness difference (GC - L)") +
+  theme_minimal()
+
+# Years where the gap between factions is not explained by family size
+closeness_null_diff_years <- closeness_null_gap %>% filter(outside) %>% pull(year)
+@
+
+% Proposed text for Figures~\ref{fig:casenuove.closeness.null} and \ref{fig:casenuove.closeness.null.diff} (Reviewer 2, comments 2 and 3); check values after knitting.
+% Closeness, however, grows with the number of marriages of a family, and the two factions differ in size and in the number of marriages of their members. To check whether the levels and the crossover in Figure~\ref{fig:casenuove.closeness} reflect anything beyond family size, Figure~\ref{fig:casenuove.closeness.null} compares them with 1000 pseudo-factions of the same size, in which each member is replaced by a random family in the same decile of number of marriages over the whole period. The observed closeness of the \emph{grandi curti} lies above the 95\% interval of the null model in \Sexpr{closeness_null_gc$above} of the \Sexpr{closeness_null_windows} windows and below it in \Sexpr{closeness_null_gc$below}; for the \emph{longhi}, the figures are \Sexpr{closeness_null_l$above} and \Sexpr{closeness_null_l$below}, respectively.
+% The crossover itself is tested in Figure~\ref{fig:casenuove.closeness.null.diff}, which compares the difference between the two factions with the difference between two size-matched pseudo-factions. The observed difference leaves the interval in \Sexpr{closeness_null_diff$above + closeness_null_diff$below} windows (\Sexpr{paste(closeness_null_diff_years, collapse = ", ")}).
+% Since consecutive windows overlap, the correlation between changes reported below cannot be tested with the usual $t$-test. Against the same pseudo-factions, which share the overlap of the observed series, the observed correlation has a $p$-value of \Sexpr{round(closeness_null_p["closeness_delta_pre"],3)} before \Sexpr{1550} and \Sexpr{round(closeness_null_p["closeness_delta_post"],3)} after it, with null means of \Sexpr{round(closeness_null_r["closeness_delta_pre"],2)} and \Sexpr{round(closeness_null_r["closeness_delta_post"],2)}: two random groups of families of the same size are already strongly synchronized, and the increase in synchronization after the crossover is not significant ($p = \Sexpr{round(closeness_null_p["closeness_delta_diff"],3)}$).
 
 The figure again reveals a marked change around the middle of the sixteenth century. Until \Sexpr{closeness_crossover_year}, the \emph{grandi curti} exhibit consistently higher closeness centrality than the \emph{longhi}, allowing them to reach the rest of the patriciate through shorter paths. This advantage disappears right before \Sexpr{closeness_crossover_year}, after a sharp decline in the closeness of the \emph{grandi curti}. From that point onward, closeness shows an overall increasing trend for both factions, with the \emph{longhi} maintaining a slight advantage until the two series converge towards the end of the period.
 

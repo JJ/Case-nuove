@@ -7,8 +7,9 @@
 # observed ones; p-values for correlations between series are therefore valid.
 #
 # Every path-based measure is computed under two distance modes, with the same pseudo-factions:
-#   weighted: path length of a tie = 1 / number of marriages between the two families (as in main.Rtex)
-#   binary:   every pair of intermarried families is at distance 1
+#   weighted: path length of a tie = 1 / number of marriages between the two families
+#   binary:   every pair of intermarried families is at distance 1 (as in main.Rtex, which sets
+#             E(marriage_graph)$distances <- 1)
 # Assortativity does not depend on distances, so it is the same in both modes.
 #
 # Run from the repository root:
@@ -127,6 +128,30 @@ assortativity_split <- function(s) {
   c(start = runs$start[1], end = runs$end[1])
 }
 
+# Closeness advantage pooled over windows, before and after the split, and the crossover
+# itself (shift in the gap between factions). Each statistic is computed the same way on every
+# null series; since a replicate keeps the same pseudo-factions in all windows, the window
+# overlap is preserved and pooling over windows does not inflate significance.
+#   *_pre / *_post: is the faction (or the gap) above what its family size gives, on average?
+#   closeness_gap_shift_fixed: change in the mean gap at CLOSENESS_SPLIT
+#   closeness_gap_shift_max:   largest change over every split leaving >= 3 windows per side,
+#                              because CLOSENESS_SPLIT was chosen by looking at the crossover
+closeness_gap_stats <- function(s) {
+  s <- s %>% arrange(year)
+  pre <- s$year < CLOSENESS_SPLIT
+  gap <- s$diff_closeness
+  splits <- s$year[4:(nrow(s) - 2)]
+  shifts <- sapply(splits, function(y) mean(gap[s$year >= y]) - mean(gap[s$year < y]))
+  c(gc_closeness_pre = mean(s$gc_closeness[pre]),
+    gc_closeness_post = mean(s$gc_closeness[!pre]),
+    l_closeness_pre = mean(s$l_closeness[pre]),
+    l_closeness_post = mean(s$l_closeness[!pre]),
+    closeness_gap_pre = mean(gap[pre]),
+    closeness_gap_post = mean(gap[!pre]),
+    closeness_gap_shift_fixed = mean(gap[!pre]) - mean(gap[pre]),
+    closeness_gap_shift_max = shifts[which.max(abs(shifts))])
+}
+
 correlation_stats <- function(s) {
   pre_c <- delta_cor(s, -Inf, CLOSENESS_SPLIT)
   post_c <- delta_cor(s, CLOSENESS_SPLIT, Inf)
@@ -140,7 +165,8 @@ correlation_stats <- function(s) {
     closeness_delta_diff = post_c - pre_c,
     assortativity_pre = pre_a,
     assortativity_within = within_a,
-    assortativity_diff = within_a - pre_a)
+    assortativity_diff = within_a - pre_a,
+    closeness_gap_stats(s))
 }
 
 # ---- Size-matched pseudo-factions --------------------------------------------------
@@ -210,7 +236,11 @@ cor_table <- bind_rows(lapply(MODES, function(mode) {
     null_mean = colMeans(nc, na.rm = TRUE),
     null_low = apply(nc, 2, quantile, 0.025, na.rm = TRUE),
     null_high = apply(nc, 2, quantile, 0.975, na.rm = TRUE),
-    p_value = sapply(names(obs), function(n) two_sided_p(obs[n], nc[, n]))
+    p_value = sapply(names(obs), function(n) two_sided_p(obs[n], nc[, n])),
+    # One-sided, for directional hypotheses stated in advance (e.g. grandi curti above their
+    # size before the split: p_upper of gc_closeness_pre and closeness_gap_pre)
+    p_upper = sapply(names(obs), function(n) mean(nc[, n] >= obs[n], na.rm = TRUE)),
+    p_lower = sapply(names(obs), function(n) mean(nc[, n] <= obs[n], na.rm = TRUE))
   )
 }))
 
