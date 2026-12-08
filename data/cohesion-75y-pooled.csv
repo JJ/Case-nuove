@@ -1,0 +1,31 @@
+"test","period","observed","null_mean","p"
+"Grandi Curti more cohesive than random (intra)","before_split",1.47722222222222,2.30158683020683,0
+"Grandi Curti more cohesive than random (intra)","from_split",1.40952380952381,2.14655015381444,0
+"Grandi Curti more cohesive than random (intra)","all",1.43773148148148,2.21114876897794,0
+"Grandi Curti more inward than random (clique)","before_split",0.479453784819806,0.000164171017793504,0
+"Grandi Curti more inward than random (clique)","from_split",0.462882338626996,0.00385945847138703,0
+"Grandi Curti more inward than random (clique)","all",0.469787107874,0.00231975536572306,0
+"Longhi more cohesive than random (intra)","before_split",1.49275362318841,2.29199462577506,0
+"Longhi more cohesive than random (intra)","from_split",1.38267770876467,2.14567878446203,0
+"Longhi more cohesive than random (intra)","all",1.42854267310789,2.20664371834246,0
+"Longhi more inward than random (clique)","before_split",0.521210839148751,0.00663128742580215,0
+"Longhi more inward than random (clique)","from_split",0.479549605133073,0.00576382509967179,0
+"Longhi more inward than random (clique)","all",0.496908452639605,0.00612526773555944,0
+"Grandi Curti more cohesive than Longhi (intra)","before_split",-0.0155314009661836,-0.001311038647343,0.454
+"Grandi Curti more cohesive than Longhi (intra)","from_split",0.0268461007591442,-0.0027299861973775,0.599
+"Grandi Curti more cohesive than Longhi (intra)","all",0.00918880837359097,-0.00213875805152979,0.529
+"Longhi more cohesive than Grandi Curti (intra)","before_split",-0.0155314009661836,-0.001311038647343,0.546
+"Longhi more cohesive than Grandi Curti (intra)","from_split",0.0268461007591442,-0.0027299861973775,0.401
+"Longhi more cohesive than Grandi Curti (intra)","all",0.00918880837359097,-0.00213875805152979,0.471
+"Grandi Curti closer to the rest than Longhi (extra)","before_split",-0.0572884552951285,-0.0257350511325443,0.25
+"Grandi Curti closer to the rest than Longhi (extra)","from_split",0.0101788342530675,-0.025480090316469,0.809
+"Grandi Curti closer to the rest than Longhi (extra)","all",-0.0179325363920142,-0.0255863239898337,0.572
+"Longhi closer to the rest than Grandi Curti (extra)","before_split",-0.0572884552951285,-0.0257350511325443,0.75
+"Longhi closer to the rest than Grandi Curti (extra)","from_split",0.0101788342530675,-0.025480090316469,0.191
+"Longhi closer to the rest than Grandi Curti (extra)","all",-0.0179325363920142,-0.0255863239898337,0.428
+"Grandi Curti more inward than Longhi (clique)","before_split",-0.041757054328945,-0.0244240124852013,0.569
+"Grandi Curti more inward than Longhi (clique)","from_split",-0.0166672665060767,-0.0227501041190915,0.473
+"Grandi Curti more inward than Longhi (clique)","all",-0.0271213447656051,-0.0234475659383039,0.518
+"Longhi more inward than Grandi Curti (clique)","before_split",-0.041757054328945,-0.0244240124852013,0.431
+"Longhi more inward than Grandi Curti (clique)","from_split",-0.0166672665060767,-0.0227501041190915,0.527
+"Longhi more inward than Grandi Curti (clique)","all",-0.0271213447656051,-0.0234475659383039,0.482
