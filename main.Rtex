@@ -1585,6 +1585,10 @@ closeness_snapshots_filtered <- closeness_snapshots %>% filter(year %in% years_t
 group_stats_filtered         <- group_stats %>% filter(year %in% years_to_keep)
 top_betweenness_filtered    <- top_betweenness %>% filter(year %in% years_to_keep)
 
+# Border width of geom_label: `label.size` was renamed to `linewidth` in ggplot2 3.5.0.
+# Overleaf runs an older ggplot2 that warns on `linewidth` (issue #38), so pick by version.
+label_border_arg <- if (packageVersion("ggplot2") >= "3.5.0") list(linewidth = 0.4) else list(label.size = 0.4)
+
 ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color = Faction)) +
   geom_density(alpha = 0.4, linewidth = 0.8) +
   geom_rug(aes(color = Faction), sides = "b", linewidth = 0.6, alpha = 0.7, show.legend = FALSE) +
@@ -1597,24 +1601,30 @@ ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color 
   ) +
   # White-filled frames with a faction-colored border, so names stand out over the
   # densities and median lines of both factions
-  geom_label(
+  do.call(geom_label, c(list(
     data = top_betweenness_filtered,
     # Anchor each label at the end of its segment and let it grow away from the axis
-    aes(x = betweenness, y = label_y, label = family, angle = label_angle),
+    mapping = aes(x = betweenness, y = label_y, label = family, angle = label_angle),
     color = top_betweenness_filtered$label_color,
-    fill = "white", alpha = 0.9, linewidth = 0.4,
+    # fill = "white", alpha = 0.9, linewidth = 0.4,   # issue #38: linewidth unknown in ggplot2 < 3.5.0
+    fill = "white", alpha = 0.9,
     label.padding = unit(0.12, "lines"), label.r = unit(0.1, "lines"),
     size = 3, fontface = "bold", hjust = 0, vjust = 0.5,
     inherit.aes = FALSE
-  ) +
+  ), label_border_arg)) +
   facet_wrap(~ year, ncol = 1) +
   scale_fill_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
   scale_color_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
   labs(x = "Betweenness centrality", y = "Density") +
   coord_cartesian(clip = "off") +
   theme_minimal() +
+  # theme(plot.margin = margin(30, 10, 60, 10),
+  #       legend.position = "none")
+  # Facet year labels and x-axis title moved to the left, so the family labels don't run over them
   theme(plot.margin = margin(30, 10, 60, 10),
-        legend.position = "none")
+        legend.position = "none",
+        strip.text = element_text(hjust = 0, face = "bold"),
+        axis.title.x = element_text(hjust = 0))
 @
 
 \subsection{Brokerage and Political Influence}\label{ssec:brokerage}
