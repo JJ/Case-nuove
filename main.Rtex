@@ -1601,17 +1601,29 @@ ggplot(closeness_snapshots_filtered, aes(x = betweenness, fill = Faction, color 
   ) +
   # White-filled frames with a faction-colored border, so names stand out over the
   # densities and median lines of both factions
-  do.call(geom_label, c(list(
-    data = top_betweenness_filtered,
-    # Anchor each label at the end of its segment and let it grow away from the axis
-    mapping = aes(x = betweenness, y = label_y, label = family, angle = label_angle),
-    color = top_betweenness_filtered$label_color,
-    # fill = "white", alpha = 0.9, linewidth = 0.4,   # issue #38: linewidth unknown in ggplot2 < 3.5.0
-    fill = "white", alpha = 0.9,
-    label.padding = unit(0.12, "lines"), label.r = unit(0.1, "lines"),
-    size = 3, fontface = "bold", hjust = 0, vjust = 0.5,
-    inherit.aes = FALSE
-  ), label_border_arg)) +
+  # geom_label() ignores `angle` before ggplot2 3.5.0 (Overleaf), so fall back to
+  # geom_text(), which always rotates, losing only the white frame
+  (if (packageVersion("ggplot2") >= "3.5.0") {
+    do.call(geom_label, c(list(
+      data = top_betweenness_filtered,
+      # Anchor each label at the end of its segment and let it grow away from the axis
+      mapping = aes(x = betweenness, y = label_y, label = family, angle = label_angle),
+      color = top_betweenness_filtered$label_color,
+      # fill = "white", alpha = 0.9, linewidth = 0.4,   # issue #38: linewidth unknown in ggplot2 < 3.5.0
+      fill = "white", alpha = 0.9,
+      label.padding = unit(0.12, "lines"), label.r = unit(0.1, "lines"),
+      size = 3, fontface = "bold", hjust = 0, vjust = 0.5,
+      inherit.aes = FALSE
+    ), label_border_arg))
+  } else {
+    geom_text(
+      data = top_betweenness_filtered,
+      mapping = aes(x = betweenness, y = label_y, label = family, angle = label_angle),
+      color = top_betweenness_filtered$label_color,
+      size = 3, fontface = "bold", hjust = 0, vjust = 0.5,
+      inherit.aes = FALSE
+    )
+  }) +
   facet_wrap(~ year, ncol = 1) +
   scale_fill_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
   scale_color_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
