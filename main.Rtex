@@ -1283,8 +1283,11 @@ Figure~\ref{fig:casenuove.closeness} reports the average closeness centrality of
 
 The figure again reveals a marked change around the middle of the sixteenth century. Until \Sexpr{closeness_crossover_year}, the \emph{grandi curti} exhibit consistently higher closeness centrality than the \emph{longhi}, allowing them to reach the rest of the patriciate through shorter paths. This advantage disappears right before \Sexpr{closeness_crossover_year}, after a sharp decline in the closeness of the \emph{grandi curti}. From that point onward, closeness shows an overall increasing trend for both factions, with the \emph{longhi} maintaining a slight advantage until the two series converge towards the end of the period.
 
+% We need to include here the statistical test for this crossover - JJ
+
 Another interesting pattern emerges right before the crossover. The evolution of closeness centrality becomes much more synchronized across the two factions. The correlation between changes in the two series rises from \Sexpr{round(cor_deltas_pre$estimate,2)} before the crossover to \Sexpr{round(cor_deltas_post$estimate,2)} thereafter, with the corresponding p-values equal to \Sexpr{round(cor_deltas_pre$p.value,3)} and \Sexpr{round(cor_deltas_post$p.value,3)}, respectively.
  The stronger and more statistically robust correlation after the crossover is consistent with a structural change in the network, with the two factions evolving in a more coordinated manner from that point onward.
+ % We need to check this against reviewer 2.
 
 <<casenuove.closeness.histo, echo=F, message=F, fig.cap="Evolution of closeness centrality over time", fig.height=5, fig.pos="h!tb">>=
 years_of_interest <- c(1500, 1575, 1625)
