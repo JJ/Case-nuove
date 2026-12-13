@@ -161,9 +161,27 @@ Overall, I would encourage the authors to engage more seriously with the histori
 The manuscript uses the Puga and Trefler (2014) dataset of patrician marriages (8,529 marriages,
 1400 to 1650) to ask why a small set of families, the grandi curti, monopolised the dogeship
 from 1382 to 1612, and what changed when the monopoly ended. The authors build 36
-overlapping family-level networks over 75-year windows shifted by five years. They report that
+overlapping family-level networks over 75-year windows shifted by five years.
+\end{point}
+
+\begin{point}
+They report that
 the grandi curti enjoyed higher closeness and shorter paths to the rest of the patriciate until about
-1555, that this advantage faded as transitivity peaked and the network contracted, and that after
+1555,
+\end{point}
+
+\begin{reply}
+This statement has been better qualified now in the Figure whose caption reads
+``Reversal of the closeness gap...''. What we prove now is that first, there's a
+reversal of the relative position of the {\em grandi curti} with respect to the
+{\em longhi}, and second, that it occurs around the middle of the sixteenth
+century. This statement still supports the hypothesis of a structural change in
+the network occurring a few decades before the actual observed change of the end
+of the {\em ducal} period.
+  \end{reply}
+
+\begin{point}
+... that this advantage faded as transitivity peaked and the network contracted, and that after
 1612 doges came increasingly from high-betweenness families. They read the 1606 election of
 Leonardo Donà as the first sign of this shift.
 The question in intriguing, the data are rare, and the longitudinal design suits a marriage network
@@ -186,11 +204,17 @@ overstate the evidence.
 \end{point}
 
 \begin{reply}
-  We have made two different changes to avoid this.\begin{itemize}
+  We have made several different changes to avoid this.\begin{itemize}
     \item The paragraph that compares correlation before and after average
       closeness crosses over has been eliminated. It was only peripheral to the
       main argument anyway, so no further changes downstream have been made.
-    \item TBD % There's another use of correlation I have not checked out yet
+    \item Instead of analyzing correlation betweeen windows sitting at different
+      parts of the crossover, what we have done now is to compare the situation
+      to a null model by assigning labels to random families, and using the same
+      label reshuffling for all windows, thus incorporating the dependence to
+      them; the p-value we observe and report comes from comparing the whole
+      series, not a single one. This is now shown in the new Figure whose
+      caption starts ``Reversal of the closeness gap''.
     \end{itemize}
 \end{reply}
 
@@ -265,10 +289,28 @@ We thank the reviewer for this suggestion. That is correct, and we have taken ex
 
 \begin{point}
 The authors should (a) report family size, or at least marriage counts per family per window, and
-show how centrality scales with it; (b) compare observed statistics with a null distribution from
+show how centrality scales with it;
+\end{point}
+
+\begin{point}
+(b) compare observed statistics with a null distribution from
 degree-preserving randomization (configuration model or edge swaps on the weighted
 multigraph), so that a faction's closeness or assortativity is read relative to what its families'
-degrees imply; and (c) consider also an ERGM or a weighted stochastic block model per
+degrees imply;
+\end{point}
+
+\begin{reply}
+  We have done so extensively throughout the new version of the
+  paper. \begin{itemize}
+    \item The actual nature of the closeness crossover and the approximate time
+      when it occurs has been found through a null model
+    \item TBD % we have also made the same for others, we need to tomplete
+    \end{itemize}
+\end{reply}
+
+\begin{point}
+
+and (c) consider also an ERGM or a weighted stochastic block model per
 window, with faction homophily and family size as terms. This step would also help separate the
 demographic explanation the authors raise in Section 5 (restricted marriage after 1550) from
 strategic choice.
@@ -276,7 +318,7 @@ strategic choice.
 
 \begin{point} 3. Statistical inference on overlapping windows.
 
-Consecutive 75-year windows shifted by five years share about 93% of their marriages. The
+Consecutive 75-year windows shifted by five years share about 93\% of their marriages. The
 series in Figures 4 to 10 are therefore smoothed by construction and strongly autocorrelated. Put
 differently, each network in the paper covers 75 years, and the next one starts 5 years later. Thus,
 two consecutive windows share 70 of their 75 years: about 93% of the marriages are the same.
@@ -293,10 +335,25 @@ of 1555 appears to be chosen by inspecting the same series, and the difference b
 I suggest the authors (a) use non-overlapping windows, or block bootstrap with blocks at least as
 long as the window, for any inferential claim; (b) locate breakpoints with a formal changepoint
 method (one of the authors' cited works, Merelo-Guervós 2024, already does this for marriage
-counts) rather than by eye; and (c) report confidence bands from the null models in comment 2
+counts) rather than by eye; and
+\end{point}
+
+\begin{point}
+(c) report confidence bands from the null models in comment 2
 on every time-series figure, so readers can tell signal from noise. Values of assortativity between
 -0.025 and 0.05 (Figure 9) are very small, and the text describes them as preferences without
 showing they differ from zero.\end{point}
+
+\begin{reply}
+  We have used null models thoroughly in this new version of the paper so that
+  we can distinguish what is an actual result from what would happen in a random
+  network with similar characteristics. \begin{itemize}
+    \item We have used it to narrow the claim on the crossover year, which is
+      now portrayed as a change in the structural position held by the two
+      ``factions''.
+    \item TBD % addressing the assortativity gap, for instance
+    \end{itemize}
+\end{reply}
 
 \begin{point}
 4. Window length and temporal alignment.
