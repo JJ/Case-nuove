@@ -55,7 +55,15 @@ Please find below a point-by-point response to all comments by the reviewers.
 
 \section*{Response to the reviewers}
 
-We would like to thank the editor and reviewers for the attention that our work has received. We will address their concerns next.
+We would like to thank the editor and reviewers for the attention that our work
+has received. Since there are going to be many changes and page and figure
+numbers will vary during the reelaboration of the paper, we will mention changes
+by the first sentence; first sentence in the caption in the case of figures or
+the first sentence in the first paragraph of the change in the case of
+text. This way we will avoid referencing errors and the reviewer can find easily
+where we addressed their concerns in the paper.
+
+We will address their concerns next. 
 
 \reviewersection
 
@@ -470,9 +478,21 @@ use, and report the communities found and how they map onto factions.
 \end{point}
 
 \begin{reply}
-We have changed completely this paragraph, using Louvain, and comparing actual
-factionalization to a null model. It still shows, on average, no real community
-structure, although the new study highlights some differences that we will show elsewhere.
+  We thank the reviewer for this suggestion. We have rewritten this
+  paragraph. In each window, we now maximize modularity with the Leiden
+  algorithm and compare the result with the same procedure applied to 50
+  degree-preserving randomizations of each network, reporting the $z$-score of
+  the observed modularity with respect to them. Locating a single change in the
+  mean of this series by least squares, we find no community structure beyond
+  what the number of marriage partners of each family implies until the window
+  ending around 1605; from then on, a weak but consistent community structure
+  appears, although the difference in modularity with respect to the randomized
+  networks remains small (below 0.02).
+
+  These changes have been introduced in the paper in the paragraph
+  starting \begin{quote}
+    To check whether the main connected component...
+    \end{quote}
   \end{reply}
 
 \begin{point}
