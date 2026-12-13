@@ -79,7 +79,7 @@ null_gap <- replicate(REPLICATES, {
   gap_series(s[seq_len(n_gc)], s[-seq_len(n_gc)])
 })                                                     # window x replicate
 
-# ---- Tests ----------------------------------------------------------------------------
+  # ---- Tests ----------------------------------------------------------------------------
 p_values <- function(obs, null) {
   c(p_lower = mean(null <= obs), p_upper = mean(null >= obs),
     p_two_sided = mean(abs(null - mean(null)) >= abs(obs - mean(null))))

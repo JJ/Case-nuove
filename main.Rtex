@@ -1183,6 +1183,115 @@ The figure again reveals a marked change around the middle of the sixteenth cent
 
 % We need to include here the statistical test for this crossover - JJ
 
+<<casenuove.closeness.reversal, warning=FALSE, echo=F, message=F, fig.cap=paste0("Reversal of the closeness gap (\\emph{grandi curti} minus \\emph{longhi}) around ", CLOSENESS_SPLIT, ": mean gap in the windows ending in or after the split year minus mean gap in the earlier windows. Gray: 1000 random reassignments of the faction labels among the same families; red line: observed value."), fig.height=2.5, fig.pos="h!tb">>=
+# Test of the closeness crossover (script/closeness-reversal-75-year-windows.R).
+# The gap in a single window is not significant (16 / 24 families); what is tested is its change,
+#   reversal = mean(gap from CLOSENESS_SPLIT on) - mean(gap before CLOSENESS_SPLIT),
+# against the same statistic with the labels shuffled among the faction families, keeping the sizes.
+# The same shuffle is applied to every window, so null series overlap exactly as the observed ones.
+# No random seed on purpose.
+CLOSENESS_SPLIT <- closeness_crossover_year
+# CLOSENESS_SPLITS <- c(1530, 1540, 1545, 1550, 1555, 1560, 1570)   # sensitivity to the split year
+# Sensitivity to the split year: symmetric around the crossover, which must be included
+# (reversal_main filters on it); kept inside the range of window end years
+CLOSENESS_SPLITS <- CLOSENESS_SPLIT + c(-20, -10, -5, 0, 5, 10, 20)
+CLOSENESS_SPLITS <- CLOSENESS_SPLITS[CLOSENESS_SPLITS > min(window_sequence + DEPTH_IN_YEARS) &
+                                     CLOSENESS_SPLITS <= max(window_sequence + DEPTH_IN_YEARS)]
+REVERSAL_REPLICATES <- 1000
+# p-values are reported with 2 decimals; Monte Carlo error at p ~ 0.01 is ~0.003 with 1000 replicates
+format_p <- function(p) if (p < 0.01) "< 0.01" else sprintf("= %.2f", p)
+
+reversal_years <- window_sequence + DEPTH_IN_YEARS
+reversal_closeness <- lapply(window_sequence, function(y) {
+  mw <- noble_marriages_filtered %>% filter(year >= y & year <= y + DEPTH_IN_YEARS)
+  g <- graph_from_data_frame(mw, directed = FALSE,
+                             vertices = unique(c(mw$husband_familyname_std, mw$wife_familyname_std)))
+  E(g)$weight <- 1
+  g <- simplify(g, edge.attr.comb = "sum")
+  E(g)$distances <- 1
+  main <- subgraph(g, V(g)$name[components(g)$membership == 1])
+  closeness(main, weights = E(main)$distances, normalized = TRUE)
+})
+
+reversal_gap_series <- function(set_gc, set_l) {
+  sapply(reversal_closeness, function(cl) {
+    mean(cl[intersect(set_gc, names(cl))]) - mean(cl[intersect(set_l, names(cl))])
+  })
+}
+
+observed_closeness_gap <- reversal_gap_series(curti_congiurati, longhi)
+
+reversal_pool <- c(curti_congiurati, longhi)
+reversal_n_gc <- length(curti_congiurati)
+null_closeness_gap <- replicate(REVERSAL_REPLICATES, {
+  s <- sample(reversal_pool)
+  reversal_gap_series(s[seq_len(reversal_n_gc)], s[-seq_len(reversal_n_gc)])
+})                                                     # window x replicate
+
+reversal_tests <- bind_rows(lapply(CLOSENESS_SPLITS, function(split) {
+  before <- reversal_years < split
+  stats <- list(
+    gap_before = function(x) mean(x[before]),
+    gap_after = function(x) mean(x[!before]),
+    reversal = function(x) mean(x[!before]) - mean(x[before])
+  )
+  bind_rows(lapply(names(stats), function(n) {
+    obs <- stats[[n]](observed_closeness_gap)
+    null <- apply(null_closeness_gap, 2, stats[[n]])
+    data.frame(split = split, statistic = n, observed = obs,
+               null_mean = mean(null), null_sd = sd(null),
+               z = (obs - mean(null)) / sd(null),
+               p_lower = mean(null <= obs), p_upper = mean(null >= obs),
+               p_two_sided = mean(abs(null - mean(null)) >= abs(obs - mean(null))))
+  }))
+}))
+
+reversal_main <- reversal_tests %>% filter(split == CLOSENESS_SPLIT)
+closeness_reversal <- reversal_main %>% filter(statistic == "reversal")
+closeness_gap_before <- reversal_main %>% filter(statistic == "gap_before")
+closeness_gap_after <- reversal_main %>% filter(statistic == "gap_after")
+reversal_sensitivity <- reversal_tests %>% filter(statistic == "reversal")
+reversal_max_p <- max(reversal_sensitivity$p_lower)
+
+# Per-window band (replaced by the null distribution of the reversal below)
+# closeness_gap_df <- data.frame(year = reversal_years, observed = observed_closeness_gap,
+#                                null_low = apply(null_closeness_gap, 1, quantile, 0.025),
+#                                null_high = apply(null_closeness_gap, 1, quantile, 0.975),
+#                                null_mean = rowMeans(null_closeness_gap))
+#
+# ggplot(closeness_gap_df, aes(x = year)) +
+#   geom_hline(yintercept = 0, color = "gray50") +
+#   geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "gray70", alpha = 0.4) +
+#   geom_line(aes(y = null_mean), linetype = "dashed", color = "gray30") +
+#   geom_line(aes(y = observed), color = "darkred", linewidth = 0.9) +
+#   annotate("segment", x = min(reversal_years), xend = CLOSENESS_SPLIT - 2.5,
+#            y = closeness_gap_before$observed, yend = closeness_gap_before$observed,
+#            color = "red", linetype = "longdash") +
+#   annotate("segment", x = CLOSENESS_SPLIT - 2.5, xend = max(reversal_years),
+#            y = closeness_gap_after$observed, yend = closeness_gap_after$observed,
+#            color = "gold3", linetype = "longdash") +
+#   geom_vline(xintercept = CLOSENESS_SPLIT - 2.5, linetype = "dotted") +
+#   labs(x = "Year", y = "Closeness gap (Grandi Curti - Longhi)") +
+#   theme_minimal()
+
+null_reversal <- apply(null_closeness_gap, 2, function(x)
+  mean(x[reversal_years >= CLOSENESS_SPLIT]) - mean(x[reversal_years < CLOSENESS_SPLIT]))
+
+ggplot(data.frame(reversal = null_reversal), aes(x = reversal)) +
+  geom_histogram(bins = 50, fill = "gray70", color = "white") +
+  geom_vline(xintercept = 0, color = "gray40", linetype = "dashed") +
+  geom_vline(xintercept = closeness_reversal$observed, color = "darkred", linewidth = 1) +
+  labs(x = "Reversal: mean closeness gap after - before the split", y = "Random reassignments") +
+  theme_minimal()
+@
+
+
+To check whether this crossover could arise by chance, we test the direction of the difference between the average closeness of the two factions (\emph{grandi curti} minus \emph{longhi}), rather than the difference in values for each window, that is, whether effectively the closeness for the {\em grandi curti} if better than for the {\em longhi} for the greater part of the {\em ducal} period, with a reversal occurring after that period.
+
+What we do is to compute that \emph{reversal}, the mean difference in average closeness in the windows ending in \Sexpr{CLOSENESS_SPLIT} or later minus that in the windows ending before that year, and compare it with the same statistic in \Sexpr{format(REVERSAL_REPLICATES, big.mark=",")} replicates in which the faction labels are randomly reassigned among the same \Sexpr{length(reversal_pool)} families, keeping the size of the factions and applying the same reassignment to every window. The observed reversal, \Sexpr{round(closeness_reversal$observed, 4)}, lies in the lower tail of the random distribution (Figure~\ref{fig:casenuove.closeness.reversal}), and is \Sexpr{round(abs(closeness_reversal$z), 2)} standard deviations below the random mean (one-sided $p \Sexpr{format_p(closeness_reversal$p_lower)}$, two-sided $p \Sexpr{format_p(closeness_reversal$p_two_sided)}$). 
+
+Since the split year was chosen from the observed crossover, we repeated the test for split years between \Sexpr{min(CLOSENESS_SPLITS)} and \Sexpr{max(CLOSENESS_SPLITS)}; the one-sided $p$-value stays below \Sexpr{sprintf("%.2f", ceiling(reversal_max_p * 100) / 100)} in all of them. What is significant is therefore not the precise amount of the advantage of either faction, but the fact that the position of the {\em grandi curti} with respect to the {\em longhi} got significantly worse around the middle of the sixteenth century; if they had an edge before, it was lost at this point, marking the beginning of a structural change that would lead to the end of the {\em ducal} period in the next century.
+
 <<casenuove.closeness.histo, echo=F, message=F, fig.cap="Evolution of closeness centrality over time", fig.height=5, fig.pos="h!tb">>=
 years_of_interest <- c(1500, 1575, 1625)
 
