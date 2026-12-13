@@ -749,7 +749,7 @@ Having established that virtually all families belonged to a single connected co
  
  \item the inter-faction ASPL, computed as the average shortest path over all pairs of \emph{longhi} and \emph{grandi curti} families. This series is shown as a solid orange line, combining the colors of the two factions.
  \end{itemize}
-% Distances are computed using weighted edges: when two families are connected by two marriages, the corresponding edge has length 0.5 rather than 1. This explains why, for example, the intra-faction ASPL ranges between approximately 0.4 and 0.6. 
+
 Distances are binary: two families connected by marriage are at distance 1. Path lengths therefore count the number of intermarried families separating two families.
 
  <<casenuove.analysis, echo=F, message=F, fig.cap="Evolution of intra-, extra-, and inter-faction average shortest path lengths (ASPL). Networks are computed over 75-year windows at 5-year intervals.", fig.height=5, fig.pos="h!tb">>=
