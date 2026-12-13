@@ -191,7 +191,7 @@ modularity_vs_null <- function(g, replicates = 50) {
   (q_observed - mean(q_null)) / sd(q_null)
 }
 
-set.seed(20260512)
+# set.seed(20260512)   # no fixed seed: results must hold across runs
 DEPTH_IN_YEARS <- 75
 @
 
@@ -716,7 +716,7 @@ Two features stand out in the figure. First, the size of the patrician network e
 % From the window ending in \Sexpr{first_significant_run_year} onward, however, observed modularity consistently exceeds the null model, although the difference in absolute terms remains small: a weak community structure emerges at the end of the \emph{grandi curti} monopoly.
 % (New bib entries needed: traag2019louvain, guimera2004modularity, girvan2002community.)
 
-To check whether the main connected component is nevertheless divided into communities, we use the Leiden algorithm \citep{traag2019louvain} to maximize modularity \citep{newman2006modularity} in each time window. Because this procedure can yield positive values even in random networks \citep{guimera2004modularity,reichardt2006networks}, we compare the modularity of the best partition found by Leiden in the observed network with that of the best partitions found in 50 randomized networks for the same time window \citep{traag2019louvain}. Each randomization preserves the number of distinct families to which each family is connected by marriage.
+To check whether the main connected component is nevertheless divided into communities, we use the Leiden algorithm \citep{traag2019louvain} to maximize modularity \citep{newman2006modularity} in each time window. Because this procedure can yield positive values even in random networks \citep{guimera2004modularity,reichardt2006networks}, we compare the modularity of the best partition found by Leiden (best of five runs) in the observed network with that of the best partitions found in 50 randomized networks for the same time window. Each randomization preserves the number of distinct families to which each family is connected by marriage.
  The difference between observed and randomized modularity, in standard deviations of the latter ($z$-score; see \citealp{fortunato2010community}), is on average \Sexpr{round(mean(number_of_families_timeline$modularity),3)} $\pm$ \Sexpr{round(sd(number_of_families_timeline$modularity),3)}, ranging from \Sexpr{round(min(number_of_families_timeline$modularity),3)} to \Sexpr{round(max(number_of_families_timeline$modularity),3)}. These values indicate that the main connected component, which contains nearly all families throughout the period, shows essentially no community structure for most of the period; its modularity is generally comparable to that of randomized networks that preserve the number of distinct marriage partners of each family.
  
  This is consistent with the fact that intra and inter-faction distances are lower than extra-faction distances: factions and the rest of the network are, in fact, entangled inextricably in a high, and increasing, transitivity network during the period in which the {\em grandi curti} dominated the doge's election.
