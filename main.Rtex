@@ -785,6 +785,7 @@ core_periphery_timeline <- data.frame( clique_index_congiurati = numeric(),
                                         clique_index_longhi = numeric(),
                                        assortativity_longhi = numeric(),
                                         assortativity_longhi_congiurati = numeric(),
+                                        preference_longhi_congiurati = numeric(),
                                         year = integer() )
 
 number_of_marriages <- data.frame( year= integer(),
@@ -973,7 +974,23 @@ for (y in window_sequence ) {
   V(marriage_graph)$types_longhi <- ifelse(V(marriage_graph)$Group == "Longhi", 1,2)
   assortativity_longhi <- assortativity_nominal(marriage_graph, V(marriage_graph)$types_longhi, directed = FALSE)
   V(marriage_graph)$types_both <- ifelse(V(marriage_graph)$Group == "Longhi", 1, ifelse(V(marriage_graph)$Group == "Curti Congiurati",2,3))
+  # R2 minor 4: the three-category coefficient above measures homophily over the partition
+  # longhi / grandi curti / other curti (positive = more ties WITHIN each category); it does not
+  # measure a longhi--grandi curti preference. Kept for reference, no longer plotted.
   assortativity_longhi_congiurati <- assortativity_nominal(marriage_graph, V(marriage_graph)$types_both, directed = FALSE)
+
+  # Longhi--grandi curti preference: share of the longhi's extra-faction ties (to non-longhi
+  # families) that go to the grandi curti, minus the share expected if each tie went to a
+  # non-longhi family with probability proportional to its number of ties (degree), as in the
+  # configuration model. Positive: longhi marry grandi curti more than expected; 0: no preference.
+  # Binary ties on the same simplified graph as the assortativity coefficients.
+  is_longhi <- V(marriage_graph)$Group == "Longhi"
+  is_congiurati <- V(marriage_graph)$Group == "Curti Congiurati"
+  degree_window <- degree(marriage_graph)
+  ties_longhi_congiurati <- length(E(marriage_graph)[V(marriage_graph)[is_longhi] %--% V(marriage_graph)[is_congiurati]])
+  ties_longhi_non_longhi <- length(E(marriage_graph)[V(marriage_graph)[is_longhi] %--% V(marriage_graph)[!is_longhi]])
+  preference_longhi_congiurati <- ties_longhi_congiurati / ties_longhi_non_longhi -
+    sum(degree_window[is_congiurati]) / sum(degree_window[!is_longhi])
 
   core_periphery_timeline <- rbind(core_periphery_timeline,
                                      data.frame( clique_index_congiurati = clique_index_congiurati,
@@ -981,6 +998,7 @@ for (y in window_sequence ) {
                                                  clique_index_longhi = clique_index_longhi,
                                                  assortativity_longhi = assortativity_longhi,
                                                  assortativity_longhi_congiurati = assortativity_longhi_congiurati,
+                                                 preference_longhi_congiurati = preference_longhi_congiurati,
                                                  year = last_year ))
 
   # 1. Calculate closeness as a named vector
@@ -1438,16 +1456,28 @@ The behavior of the final measure, global transitivity, is more informative. It 
 
 Overall, these three measures suggest that the reorganization of the marriage network was gradual rather than abrupt. Although all three eventually reverse their trend, they do so at different times, indicating that different aspects of the network responded on different timescales. In particular, the decline in global transitivity suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
 
-<<casenuove.assortativity, echo=F, message=F, fig.cap="Evolution of assortativity coefficients by factional affiliation.",  fig.pos="h!tb", fig.height=4>>=
+% Previous caption: fig.cap="Evolution of assortativity coefficients by factional affiliation."
+<<casenuove.assortativity, echo=F, message=F, fig.cap="Evolution of intra-faction assortativity coefficients and of the \\emph{longhi}--\\emph{grandi curti} preference index. Dashed line: no preference.",  fig.pos="h!tb", fig.height=4>>=
 ggplot( core_periphery_timeline, aes(x = year)) +
   geom_line(aes(y = assortativity_congiurati, color = "Grandi Curti")) +
   geom_line(aes(y = assortativity_longhi, color = "Longhi")) +
-  geom_line(aes(y = assortativity_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +
+  # geom_line(aes(y = assortativity_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +  # three-category assortativity, see R2 minor 4
+  # geom_line(aes(y = preference_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +
+  geom_line(aes(y = preference_longhi_congiurati, color = "Longhi-Grandi Curti preference")) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
   labs(x = "Year",
-       y = "Assortativity") +
+       y = "Coefficient") +
+  # labs(x = "Year",
+  #      y = "Assortativity") +
+  # scale_color_manual(name=NULL,
+  #                    values = c("Grandi Curti" = "red", "Longhi" = "gold", "Inter Longhi - Grandi Curti" ="goldenrod")) +
   scale_color_manual(name=NULL,
-                     values = c("Grandi Curti" = "red", "Longhi" = "gold", "Inter Longhi - Grandi Curti" ="goldenrod")) +
+                     values = c("Grandi Curti" = "red", "Longhi" = "gold", "Longhi-Grandi Curti preference" ="goldenrod")) +
   theme_minimal()
+
+# First window from which the longhi--grandi curti preference stays negative until the end
+preference_negative_from <- with(core_periphery_timeline[order(core_periphery_timeline$year), ],
+  year[which(rev(cumprod(rev(preference_longhi_congiurati < 0))) == 1)[1]])
 
 max_intra_curti_assortativity <- core_periphery_timeline[which(core_periphery_timeline$assortativity_congiurati == max(core_periphery_timeline$assortativity_congiurati)),]$year
 
@@ -1520,10 +1550,22 @@ cor_pre <- cor.test(pre_period$assortativity_congiurati, pre_period$assortativit
 
 @
 
-To address this question, Figure~\ref{fig:casenuove.assortativity} reports the assortativity coefficients  \citep{newman2003mixing} with respect to factional affiliation. The intra-faction assortativity coefficients measure the tendency of the \emph{grandi curti} (red) and the \emph{longhi} (gold), respectively, to contract marriages within their own faction rather than with the rest of the patriciate. The \emph{longhi}--\emph{grandi curti}  coefficient (orange) measures whether, when marrying outside their own faction, the \emph{longhi} preferentially married members of the \emph{grandi curti} rather than other patrician families. For the intra-faction coefficients, positive values indicate a preference for marriages within the same faction, whereas for the \emph{longhi}--\emph{grandi curti} coefficient they indicate a preference for marriages between the two factions; negative values indicate the opposite tendency.
+% SUGGESTED REPLACEMENT for the paragraph below (R2 minor 4: define the inter-faction measure formally):
+To address this question, Figure~\ref{fig:casenuove.assortativity} reports two kinds of measures. The intra-faction coefficients are nominal assortativity coefficients \citep{newman2003mixing}, computed for each faction on the partition between its members and the rest of the patriciate; they measure the tendency of the \emph{grandi curti} (red) and the \emph{longhi} (gold), respectively, to contract marriages within their own faction. Positive values indicate a preference for marriages within the faction, negative values the opposite tendency.
+Assortativity, however, cannot tell whether, when marrying outside their faction, the \emph{longhi} favored the \emph{grandi curti} over other patrician families. For this we define a \emph{longhi}--\emph{grandi curti} preference index (orange),
+\[
+\text{preference} = \frac{\text{ties}(\text{longhi}, \text{grandi curti})}{\text{ties}(\text{longhi}, \text{non-longhi})} - \frac{\sum_{\text{family} \in \text{grandi curti}} \text{degree}(\text{family})}{\sum_{\text{family} \notin \text{longhi}} \text{degree}(\text{family})},
+\]
+where $\text{ties}(\text{longhi}, \text{grandi curti})$ is the number of pairs of intermarried \emph{longhi} and \emph{grandi curti} families, $\text{ties}(\text{longhi}, \text{non-longhi})$ the number of pairs of intermarried \emph{longhi} and families outside the faction, and $\text{degree}(\text{family})$ the number of families a family married into. The first term is the observed share of the \emph{longhi}'s extra-faction ties that go to the \emph{grandi curti}; the second is the share expected if each of these ties went to a non-\emph{longhi} family with probability proportional to its degree, as in the configuration model. The preference index is zero when there is no preference, positive when the \emph{longhi} married into the \emph{grandi curti} more often than expected, and negative when less often.
+
+% Old text: To address this question, Figure~\ref{fig:casenuove.assortativity} reports the assortativity coefficients  \citep{newman2003mixing} with respect to factional affiliation. The intra-faction assortativity coefficients measure the tendency of the \emph{grandi curti} (red) and the \emph{longhi} (gold), respectively, to contract marriages within their own faction rather than with the rest of the patriciate. The \emph{longhi}--\emph{grandi curti}  coefficient (orange) measures whether, when marrying outside their own faction, the \emph{longhi} preferentially married members of the \emph{grandi curti} rather than other patrician families. For the intra-faction coefficients, positive values indicate a preference for marriages within the same faction, whereas for the \emph{longhi}--\emph{grandi curti} coefficient they indicate a preference for marriages between the two factions; negative values indicate the opposite tendency.
 
 The figure reveals distinct temporal patterns for the three assortativity coefficients. Although all three remain close to zero throughout the period, indicating weak factional preferences in marriage choices, they evolve in markedly different ways. At the beginning of the period, the \emph{longhi} display the highest positive assortativity, whereas the \emph{grandi curti} show values close to zero or slightly negative. During the first half of the sixteenth century, however, the two trends move in opposite directions: assortativity among the \emph{grandi curti} increases steadily, reaching a peak around 1560, while that of the \emph{longhi} declines almost continuously.
 
+% SUGGESTED REPLACEMENT for the last sentence of the paragraph below ("The inter-faction coefficient follows..."):
+% The preference index of the \emph{longhi} for the \emph{grandi curti} is slightly positive at the beginning of the period and becomes negative from the window ending in \Sexpr{preference_negative_from} onward, where it remains until the end of the period.
+% SUGGESTED REPLACEMENT for the last sentence of the paragraph after it ("At the same time, the continued decline of the inter-faction coefficient..."):
+% At the same time, the \emph{longhi} married into the \emph{grandi curti} less often than the number of ties of these families would imply: their extra-faction marriages were increasingly directed toward the wider patriciate rather than toward the ruling faction.
 This visual impression is reflected in the correlation between the two assortativity series, which changes from \Sexpr{round(cor_pre$estimate,2)} before \Sexpr{longest_start} to \Sexpr{round(cor_within$estimate,2)} thereafter (both statistically significant), indicating that the two factions changed from following opposite assortativity trends to evolving in the same direction. The inter-faction coefficient follows a similar downward trajectory to that of the \emph{longhi}.
 These trends suggest that, during the first half of the sixteenth century, the \emph{grandi curti} developed a slight preference for marriages within their own political group, whereas the \emph{longhi} changed a weak endogamous preference to the opposite. After the mid-sixteenth century, the assortativity of the \emph{longhi} falls below zero, indicating that marriages outside the faction became increasingly common. At the same time, the continued decline of the inter-faction coefficient suggests that these extra-faction marriages were progressively less concentrated on the \emph{grandi curti} alone and increasingly involved the wider patriciate.
 
