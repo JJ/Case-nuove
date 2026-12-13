@@ -205,6 +205,7 @@ differences between factions may just reflect demography.
 \end{point}
 
 \begin{point}
+  \label{rev2:closeness}
 Third, consecutive windows share
 about 93\% of their marriages, so the series are smooth by construction and their points are far
 from independent; the reported correlations and p-values treat them as independent and therefore
@@ -311,7 +312,12 @@ degrees imply;
   We have done so extensively throughout the new version of the
   paper. \begin{itemize}
     \item The actual nature of the closeness crossover and the approximate time
-      when it occurs has been found through a null model
+      when it occurs has been found through a null model, as shown later in
+      response to \ref{rev2:closeness}.
+    \item Community structure is now assessed against degree-preserving
+      randomizations of each network, obtained by edge swaps that keep the
+      number of distinct families each family is married into, as shown later in
+      the response to \ref{rev2:modularity}.
     \item TBD % we have also made the same for others, we need to tomplete
     \end{itemize}
 \end{reply}
@@ -469,6 +475,7 @@ should each be labelled weighted or binary.
 \end{point} 
 
 \begin{point}
+  \label{rev2:modularity}
 3. Modularity of -0.004 (range -0.013 to 0) cannot come from a community-detection
 algorithm, since an optimised partition has modularity of at least zero. It looks like the
 modularity of the three-faction partition. If so, the text should say this, and it does not
