@@ -1107,56 +1107,172 @@ component_summary <- components_over_time %>%
   summarise(mean_direct = mean(direct, na.rm = TRUE),
             mean_indirect = mean(indirect, na.rm = TRUE))
 
-# 1. Simple Filtering: If you just want to isolate all rows where this is true
-greater_values <- distances_window %>%
-  filter(congiurati > longhi_vs_congiurati)
+# # 1. Simple Filtering: If you just want to isolate all rows where this is true
+# greater_values <- distances_window %>%
+#   filter(congiurati > longhi_vs_congiurati)
 
-# 2. Interval Bounds: To find the continuous blocks (start and end indices)
-# Create a logical vector for the condition
-condition <- distances_window$congiurati > distances_window$longhi_vs_congiurati
+# # 2. Interval Bounds: To find the continuous blocks (start and end indices)
+# # Create a logical vector for the condition
+# condition <- distances_window$congiurati > distances_window$longhi_vs_congiurati
 
-# Replace any potential NAs with FALSE so rle() doesn't break
-condition[is.na(condition)] <- FALSE
+# # Replace any potential NAs with FALSE so rle() doesn't break
+# condition[is.na(condition)] <- FALSE
 
-# Apply run-length encoding to find continuous sequences of TRUE/FALSE
-runs <- rle(condition)
+# # Apply run-length encoding to find continuous sequences of TRUE/FALSE
+# runs <- rle(condition)
 
-# Calculate the start and end row indices for every run
-end_idx <- cumsum(runs$lengths)
-start_idx <- end_idx - runs$lengths + 1
+# # Calculate the start and end row indices for every run
+# end_idx <- cumsum(runs$lengths)
+# start_idx <- end_idx - runs$lengths + 1
 
-# Extract only the intervals where the condition evaluated to TRUE
-interval_bounds <- data.frame(
-  start_row = start_idx[runs$values == TRUE],
-  end_row = end_idx[runs$values == TRUE]
-)
+# # Extract only the intervals where the condition evaluated to TRUE
+# interval_bounds <- data.frame(
+#   start_row = start_idx[runs$values == TRUE],
+#   end_row = end_idx[runs$values == TRUE]
+# )
 
-# If your dataframe has a date or time column (e.g., 'year'), you can map these indices back:
-# interval_bounds$start_time <- distances_window$year[interval_bounds$start_row]
-# interval_bounds$end_time <- distances_window$year[interval_bounds$end_row]
+# # If your dataframe has a date or time column (e.g., 'year'), you can map these indices back:
+# # interval_bounds$start_time <- distances_window$year[interval_bounds$start_row]
+# # interval_bounds$end_time <- distances_window$year[interval_bounds$end_row]
 
-first_period <- paste(
-  distances_window$year[interval_bounds$start_row[2]], 
-  distances_window$year[interval_bounds$end_row[2]], 
-  sep = "-"
-)
+# first_period <- paste(
+#   distances_window$year[interval_bounds$start_row[2]], 
+#   distances_window$year[interval_bounds$end_row[2]], 
+#   sep = "-"
+# )
 
-# Extract the very last interval block
-last_idx <- nrow(interval_bounds)
-last_period <- paste(
-  distances_window$year[interval_bounds$start_row[last_idx]], 
-  distances_window$year[interval_bounds$end_row[last_idx]], 
-  sep = "-"
-)
+# # Extract the very last interval block
+# last_idx <- nrow(interval_bounds)
+# last_period <- paste(
+#   distances_window$year[interval_bounds$start_row[last_idx]], 
+#   distances_window$year[interval_bounds$end_row[last_idx]], 
+#   sep = "-"
+# )
+
+# Crossover of the two intra-faction ASPL series: first window of the final,
+# uninterrupted run in which the longhi have shorter within-faction paths
+# than the grandi curti (issue #39)
+longhi_intra_shorter <- distances_window$longhi < distances_window$congiurati
+longhi_intra_shorter[is.na(longhi_intra_shorter)] <- FALSE
+intra_aspl_runs <- rle(longhi_intra_shorter)
+last_run_length <- tail(intra_aspl_runs$lengths, 1)
+intra_aspl_crossover_year <- if (tail(intra_aspl_runs$values, 1)) {
+  distances_window$year[nrow(distances_window) - last_run_length + 1]
+} else {
+  NA
+}
 @
 
 As shown in Figure~\ref{fig:casenuove.analysis}, families in each faction were, on average, closest to members of their own faction. The two factions had broadly similar intra-faction ASPLs, suggesting comparable internal cohesion. The inter-faction ASPL was only slightly higher than either intra-faction value, indicating that marriages between the two elite factions were also frequent, and remained well below both extra-faction values. Because the extra-faction averages include families from the other faction, this ordering indicates that the \emph{longhi} and the \emph{grandi curti} were much closer to one another than either faction was to the rest of the patriciate. The two factions thus did not form sharply separated blocs in the marriage network. This pattern is consistent with the modularity results for most of the \emph{curti}’s monopoly. We return to this point when discussing transitivity in Section~\ref{ssec:reorganization}.
 
 Two other features emerge form the figure. First, all five ASPL series initially decline, indicating that families became closer to one another in the marriage network. The series reach their lowest values at different points in the late sixteenth or early seventeenth century and generally rise thereafter, reflecting a gradual reduction in overall connectedness. This reversal is more pronounced for the \emph{grandi curti}, whose internal cohesion begins to weaken earlier and more rapidly than that of the \emph{longhi}.
 
-The second feature is the gradual erosion of the \emph{grandi curti}’s early advantage in the marriage network. In the first part of the period, they generally had shorter paths both within their own faction and to families outside it. The extra-faction series crossed around the middle of the sixteenth century, after which the \emph{longhi} generally had shorter paths to families outside their own faction. The advantage in intra-faction proximity lasted longer. The two intra-faction series converged around \Sexpr{first_period}, and the \emph{longhi} generally had shorter within-faction paths thereafter.
+The second feature is the gradual erosion of the \emph{grandi curti}’s early advantage in the marriage network. In the first part of the period, they generally had shorter paths both within their own faction and to families outside it. The extra-faction series crossed around the middle of the sixteenth century, after which the \emph{longhi} generally had shorter paths to families outside their own faction. The advantage in intra-faction proximity lasted longer. The two intra-faction series converged at the end of the sixteenth century, and from the window ending in \Sexpr{intra_aspl_crossover_year} onward the \emph{longhi} consistently had shorter within-faction paths.
 
-The \emph{grandi curti}’s early advantage in both respects may have helped them build the broad coalitions that sustained the \emph{curti}’s monopoly of the dogeship. By the early seventeenth century, this advantage had eroded even though the monopoly continued until 1612. These changes in the marriage network may help explain why the monopoly became harder to sustain.
+<<casenuove.aspl.reversal, echo=F, message=F, warning=F>>=
+# Test of the ASPL crossovers, same design as the closeness reversal test below
+# (casenuove.closeness.reversal): the gap in a single window is not tested, its change is,
+#   reversal = mean(gap from split on) - mean(gap before split),
+# gap = ASPL of the grandi curti - ASPL of the longhi (positive: grandi curti farther apart).
+# A positive reversal means the grandi curti lost proximity relative to the longhi.
+# Null: faction labels shuffled among the same families, keeping the size of the factions
+# (16 / 24, R2 minor 7), same shuffle in every window. No random seed on purpose.
+# ASPL computed as in distances_window: main component, unweighted, mean of the full
+# distance block (self-pairs included), so observed values match Figure casenuove.analysis.
+ASPL_REVERSAL_REPLICATES <- 1000
+format_p <- function(p) if (p < 0.01) "< 0.01" else sprintf("= %.2f", p)
+
+aspl_window_years <- window_sequence + DEPTH_IN_YEARS
+aspl_distance_matrices <- lapply(window_sequence, function(first_year) {
+  marriages_in_window <- noble_marriages_filtered %>%
+    filter(year >= first_year & year <= first_year + DEPTH_IN_YEARS)
+  window_graph <- graph_from_data_frame(marriages_in_window, directed = FALSE,
+                                        vertices = unique(c(marriages_in_window$husband_familyname_std,
+                                                            marriages_in_window$wife_familyname_std)))
+  E(window_graph)$weight <- 1
+  window_graph <- simplify(window_graph, edge.attr.comb = "sum")
+  window_main_component <- subgraph(window_graph,
+                                    V(window_graph)$name[components(window_graph)$membership == 1])
+  distances(window_main_component, weights = rep(1, ecount(window_main_component)))
+})
+
+aspl_gap_series <- function(grandi_curti_set, longhi_set) {
+  gaps <- sapply(aspl_distance_matrices, function(distance_matrix) {
+    families <- rownames(distance_matrix)
+    grandi_curti_present <- intersect(grandi_curti_set, families)
+    longhi_present <- intersect(longhi_set, families)
+    intra_gap <- mean(distance_matrix[grandi_curti_present, grandi_curti_present]) -
+      mean(distance_matrix[longhi_present, longhi_present])
+    extra_gap <- mean(distance_matrix[grandi_curti_present, setdiff(families, grandi_curti_present)]) -
+      mean(distance_matrix[longhi_present, setdiff(families, longhi_present)])
+    c(intra = intra_gap, extra = extra_gap)
+  })
+  gaps                                                   # 2 x window
+}
+
+observed_aspl_gap <- aspl_gap_series(curti_congiurati, longhi)
+
+# Sanity check: must reproduce the series in distances_window
+stopifnot(isTRUE(all.equal(unname(observed_aspl_gap["intra", ]),
+                           distances_window$congiurati - distances_window$longhi)),
+          isTRUE(all.equal(unname(observed_aspl_gap["extra", ]),
+                           distances_window$congiurati_vs_non - distances_window$longhi_vs_non)))
+
+aspl_reversal_pool <- c(curti_congiurati, longhi)
+aspl_reversal_n_grandi_curti <- length(curti_congiurati)
+null_aspl_gap <- replicate(ASPL_REVERSAL_REPLICATES, {
+  shuffled_families <- sample(aspl_reversal_pool)
+  aspl_gap_series(shuffled_families[seq_len(aspl_reversal_n_grandi_curti)],
+                  shuffled_families[-seq_len(aspl_reversal_n_grandi_curti)])
+})                                                       # 2 x window x replicate
+
+# Split year for the extra-faction series, same rule as intra_aspl_crossover_year:
+# first window of the final run in which the longhi have shorter paths
+final_run_start_year <- function(longhi_shorter) {
+  longhi_shorter[is.na(longhi_shorter)] <- FALSE
+  runs <- rle(longhi_shorter)
+  if (!tail(runs$values, 1)) return(NA)
+  aspl_window_years[length(longhi_shorter) - tail(runs$lengths, 1) + 1]
+}
+extra_aspl_crossover_year <- final_run_start_year(observed_aspl_gap["extra", ] > 0)
+
+aspl_split_years <- function(crossover_year) {
+  candidate_splits <- crossover_year + c(-20, -10, -5, 0, 5, 10, 20)
+  candidate_splits[candidate_splits > min(aspl_window_years) &
+                   candidate_splits <= max(aspl_window_years)]
+}
+
+aspl_reversal_tests <- bind_rows(lapply(c("intra", "extra"), function(series) {
+  crossover_year <- if (series == "intra") intra_aspl_crossover_year else extra_aspl_crossover_year
+  bind_rows(lapply(aspl_split_years(crossover_year), function(split_year) {
+    before_split <- aspl_window_years < split_year
+    observed_reversal <- mean(observed_aspl_gap[series, !before_split]) -
+      mean(observed_aspl_gap[series, before_split])
+    null_reversal <- apply(null_aspl_gap[series, , ], 2, function(gap)
+      mean(gap[!before_split]) - mean(gap[before_split]))
+    data.frame(series = series, split = split_year, main_split = split_year == crossover_year,
+               gap_before = mean(observed_aspl_gap[series, before_split]),
+               gap_after = mean(observed_aspl_gap[series, !before_split]),
+               observed = observed_reversal,
+               null_mean = mean(null_reversal), null_sd = sd(null_reversal),
+               z = (observed_reversal - mean(null_reversal)) / sd(null_reversal),
+               p_upper = mean(null_reversal >= observed_reversal),
+               p_two_sided = mean(abs(null_reversal - mean(null_reversal)) >=
+                                    abs(observed_reversal - mean(null_reversal))))
+  }))
+}))
+
+intra_aspl_reversal <- aspl_reversal_tests %>% filter(series == "intra", main_split)
+extra_aspl_reversal <- aspl_reversal_tests %>% filter(series == "extra", main_split)
+intra_aspl_max_p <- max(aspl_reversal_tests$p_upper[aspl_reversal_tests$series == "intra"])
+extra_aspl_max_p <- max(aspl_reversal_tests$p_upper[aspl_reversal_tests$series == "extra"])
+intra_aspl_splits <- aspl_reversal_tests$split[aspl_reversal_tests$series == "intra"]
+extra_aspl_splits <- aspl_reversal_tests$split[aspl_reversal_tests$series == "extra"]
+@
+
+To check whether these crossovers could arise by chance, we computed in each window the gap between the ASPL of the \emph{grandi curti} and that of the \emph{longhi}, and the change in its mean between the windows ending before the crossover and those ending in that year or later. We compared this change with the one obtained from \Sexpr{format(ASPL_REVERSAL_REPLICATES, big.mark=",")} random reassignments of faction labels among the same \Sexpr{length(aspl_reversal_pool)} families; each reassignment preserves the size of the two factions, which also accounts for the different number of pairs on which the intra-faction ASPL of each faction is computed, and uses the same labels in every window. The extra-faction gap increases by \Sexpr{round(extra_aspl_reversal$observed, 3)} after \Sexpr{extra_aspl_crossover_year}, \Sexpr{round(extra_aspl_reversal$z, 2)} standard deviations above the random mean (one-sided $p \Sexpr{format_p(extra_aspl_reversal$p_upper)}$), and the one-sided $p$-value stays below \Sexpr{sprintf("%.2f", ceiling(extra_aspl_max_p * 100) / 100)} for every split year between \Sexpr{min(extra_aspl_splits)} and \Sexpr{max(extra_aspl_splits)}. The position of the \emph{grandi curti} with respect to the rest of the patriciate thus worsened significantly around the middle of the sixteenth century, at the same time as the closeness reversal discussed below, while the convergence of the two intra-faction series 
+
+The \emph{grandi curti}’s early proximity to the rest of the patriciate may have helped them build the broad coalitions that sustained the \emph{curti}’s monopoly of the dogeship. By the early seventeenth century, this advantage had eroded even though the monopoly continued until 1612. These changes in the marriage network may help explain why the monopoly became harder to sustain.
 
 
 <<casenuove.overlap, echo=F, message=F, fig.cap="Overlap (Jaccard index) between the sets of families outside both groups married by the \\emph{grandi curti} and by the \\emph{longhi} (solid line), compared with 200 pairs of random disjoint sets of the same size and degree profile (dashed line: mean; shaded band: 95\\% interval).", fig.height=3.5, fig.pos="h!tb">>=
@@ -1462,7 +1578,7 @@ Edge density, defined as the ratio between observed and possible marriage ties, 
 
 The second measure we consider is average Burt's constraint \citep{burt1992structural}, which is computed from the density of each family's ego network and measures the extent to which a family's marriage ties are concentrated within a tightly interconnected local neighborhood rather than connecting otherwise separate parts of the network. In Burt's terminology, low constraint is associated with brokerage across structural holes. As shown in the figure, average constraint declines throughout most of the period, reaching its minimum around \Sexpr{min_constraint_year}, before increasing slightly during the last years of the study period. At least part of its decline is likely to reflect the gradual disappearance of peripheral families with only one or very few marriage ties, whose constraint is necessarily high.
 
-The behavior of the final measure, global transitivity, is more informative. It measures the tendency of marriages to form closed triangles and reaches its maximum around \Sexpr{max_transitivity_year}, well before edge density reaches its peak. Thus, although the network continues to become denser for some decades, new marriage ties contribute progressively less to local closure.  In other words, the observed pattern of marriages increasingly connected families that do not already share common neighbors, suggesting a gradual change in the organization of the marriage network. This interpretation is consistent with the changes observed in the proximity measures discussed above. As marriages increasingly connected previously separate parts of the network, the distinction between the two elite factions became progressively less pronounced, culminating in the crossover between inter- and intra-faction ASPL around \Sexpr{first_period} we observed in Figure~\ref{fig:casenuove.analysis}.
+The behavior of the final measure, global transitivity, is more informative. It measures the tendency of marriages to form closed triangles and reaches its maximum around \Sexpr{max_transitivity_year}, well before edge density reaches its peak. Thus, although the network continues to become denser for some decades, new marriage ties contribute progressively less to local closure.  In other words, the observed pattern of marriages increasingly connected families that do not already share common neighbors, suggesting a gradual change in the organization of the marriage network. This interpretation is consistent with the changes observed in the proximity measures discussed above. As marriages increasingly connected previously separate parts of the network, the distinction between the two elite factions became progressively less pronounced.
 
 Overall, these three measures suggest that the reorganization of the marriage network was gradual rather than abrupt. Although all three eventually reverse their trend, they do so at different times, indicating that different aspects of the network responded on different timescales. In particular, the decline in global transitivity suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
 
@@ -1557,10 +1673,8 @@ pre_period <- core_periphery_timeline %>% filter(year <= longest_start )
 
 cor_pre <- cor.test(pre_period$assortativity_congiurati, pre_period$assortativity_longhi)
 
-
 @
 
-% SUGGESTED REPLACEMENT for the paragraph below (R2 minor 4: define the inter-faction measure formally):
 To address this question, Figure~\ref{fig:casenuove.assortativity} reports two kinds of measures. The  intra-faction coefficients are nominal assortativity coefficients \citep{newman2003mixing}, computed separately for each faction by dividing the patriciate into faction members and all other families. They measure the tendency of the \emph{grandi curti} (red) and the \emph{longhi} (gold), respectively, to marry within their own faction. Positive values indicate more marriage ties within these categories than expected under random mixing given their degree totals, and negative values indicate fewer.
 
 Assortativity, however, do not tell us whether, when marrying outside their faction, the \emph{longhi} favored the \emph{grandi curti} over other patrician families. For this we define a \emph{longhi}--\emph{grandi curti} preference index (orange),
