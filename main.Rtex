@@ -1597,6 +1597,8 @@ preference_negative_from <- with(core_periphery_timeline[order(core_periphery_ti
 max_intra_curti_assortativity <- core_periphery_timeline[which(core_periphery_timeline$assortativity_congiurati == max(core_periphery_timeline$assortativity_congiurati)),]$year
 
 #---- Compute correlation
+# R2 major 3: correlations between overlapping windows carry no p-value information; see the
+# reversal test in casenuove.assortativity.null, which the suggested text uses instead of cor_pre / cor_within.
 library(zoo)
 
 core_periphery_timeline <- core_periphery_timeline %>% arrange(year)
@@ -1676,14 +1678,190 @@ where $\text{ties}(\text{longhi}, \text{grandi curti})$ is the number of pairs o
 
 The figure reveals distinct temporal patterns in the two assortativity coefficients and the preference index. Although all three remain close to zero throughout the period, indicating weak factional preferences in marriage choices, they evolve in markedly different ways. At the beginning of the period, the \emph{longhi} display the highest positive assortativity, whereas the \emph{grandi curti} show values close to zero or slightly negative. During the first half of the sixteenth century, however, the two trends move in opposite directions: assortativity among the \emph{grandi curti} increases steadily, reaching a peak around 1560, while that of the \emph{longhi} declines almost continuously.
 
+% NOTE (null models): the two suggestions below read zero as "no preference". The rewiring bands show that the reference value is negative, and that after the mid-sixteenth century the preference index is mostly within the band; they are superseded by the suggestions for "This visual impression..." and "These trends suggest..." below Figure~\ref{fig:casenuove.assortativity.null}.
 % SUGGESTED REPLACEMENT for the last sentence of the paragraph below ("The inter-faction coefficient follows..."):
 % The preference index of the \emph{longhi} for the \emph{grandi curti} is slightly positive at the beginning of the period and becomes negative from the window ending in \Sexpr{preference_negative_from} onward, where it remains until the end of the period.
 % SUGGESTED REPLACEMENT for the last sentence of the paragraph after it ("At the same time, the continued decline of the inter-faction coefficient..."):
 % At the same time, the \emph{longhi} married into the \emph{grandi curti} less often than the number of ties of these families would imply: their extra-faction marriages were increasingly directed toward the wider patriciate rather than toward the ruling faction.
-This visual impression is reflected in the correlation between the two assortativity series, which changes from \Sexpr{round(cor_pre$estimate,2)} before \Sexpr{longest_start} to \Sexpr{round(cor_within$estimate,2)} thereafter (both statistically significant), indicating that the two factions changed from following opposite assortativity trends to evolving in the same direction. The inter-faction coefficient follows a similar downward trajectory to that of the \emph{longhi}.
-These trends suggest that, during the first half of the sixteenth century, the \emph{grandi curti} developed a slight preference for marriages within their own political group, whereas the \emph{longhi} changed a weak endogamous preference to the opposite. After the mid-sixteenth century, the assortativity of the \emph{longhi} falls below zero, indicating that marriages outside the faction became increasingly common. At the same time, the continued decline of the inter-faction coefficient suggests that these extra-faction marriages were progressively less concentrated on the \emph{grandi curti} alone and increasingly involved the wider patriciate.
+<<casenuove.assortativity.null, echo=F, message=F, warning=F, fig.cap=paste0("Intra-faction assortativity coefficients and \\emph{longhi}--\\emph{grandi curti} preference index (solid lines, as in Figure~\\ref{fig:casenuove.assortativity}), compared with ", ASSORTATIVITY_REWIRING_REPLICATES, " degree-preserving rewirings of each network (dashed line: mean; shaded band: 95\\% interval). Grey line: zero."), fig.pos="h!tb", fig.height=6>>=
+# Null models for the series in Figure casenuove.assortativity (R2 major 2(b) and 3(c)).
+# 1. Levels: degree-preserving rewiring of the binary simplified graph of each window, as in
+#    modularity_vs_null, so that each value is read against what the families' degrees imply.
+#    Rewiring keeps the graph simple (no repeated ties), like the observed one; since the 40
+#    faction families have many partners, the null mean is negative, not 0.
+# 2. Changes: label-reassignment reversal test, same design as casenuove.aspl.reversal and
+#    casenuove.closeness.reversal (labels shuffled among the 40 faction families, keeping the
+#    size of the factions, same shuffle in every window). Replaces the correlation between the
+#    two assortativity series (R2 major 3).
+# No random seed on purpose.
+ASSORTATIVITY_REWIRING_REPLICATES <- 200
+ASSORTATIVITY_REVERSAL_REPLICATES <- 1000
+assortativity_window_years <- window_sequence + DEPTH_IN_YEARS
 
-This pattern is consistent with the convergence observed in the proximity measures discussed above. As marriages increasingly crossed traditional factional boundaries, the structural distinction between the two political groups became progressively less pronounced, contributing to the convergence in average path lengths and closeness centrality.
+# Same graph as in the window loop of casenuove.analysis: whole simplified graph, binary ties
+assortativity_window_graphs <- lapply(window_sequence, function(first_year) {
+  marriages_in_window <- noble_marriages_filtered %>%
+    filter(year >= first_year & year <= first_year + DEPTH_IN_YEARS)
+  window_graph <- graph_from_data_frame(marriages_in_window, directed = FALSE,
+                                        vertices = unique(c(marriages_in_window$husband_familyname_std,
+                                                            marriages_in_window$wife_familyname_std)))
+  E(window_graph)$weight <- 1
+  window_graph <- simplify(window_graph, edge.attr.comb = "sum")
+  delete_edge_attr(window_graph, "weight")
+})
+
+# The three series of the figure, with the same definitions as in the window loop.
+# Ties are counted from the edge list instead of %--% for speed.
+faction_mixing <- function(window_graph, grandi_curti_set, longhi_set) {
+  families <- V(window_graph)$name
+  is_grandi_curti <- families %in% grandi_curti_set
+  is_longhi <- families %in% longhi_set
+  family_degree <- degree(window_graph)
+  tie_ends <- ends(window_graph, E(window_graph), names = FALSE)
+  first_is_longhi <- is_longhi[tie_ends[, 1]]
+  second_is_longhi <- is_longhi[tie_ends[, 2]]
+  ties_longhi_grandi_curti <- sum((first_is_longhi & is_grandi_curti[tie_ends[, 2]]) |
+                                  (second_is_longhi & is_grandi_curti[tie_ends[, 1]]))
+  ties_longhi_non_longhi <- sum(xor(first_is_longhi, second_is_longhi))
+  c(grandi_curti = assortativity_nominal(window_graph, ifelse(is_grandi_curti, 1, 2), directed = FALSE),
+    longhi = assortativity_nominal(window_graph, ifelse(is_longhi, 1, 2), directed = FALSE),
+    preference = ties_longhi_grandi_curti / ties_longhi_non_longhi -
+      sum(family_degree[is_grandi_curti]) / sum(family_degree[!is_longhi]))
+}
+
+mixing_series <- function(grandi_curti_set, longhi_set) {
+  sapply(assortativity_window_graphs, faction_mixing,
+         grandi_curti_set = grandi_curti_set, longhi_set = longhi_set)
+}                                                         # 3 x window
+
+observed_mixing <- mixing_series(curti_congiurati, longhi)
+
+# Sanity check: must reproduce the series in core_periphery_timeline
+stopifnot(isTRUE(all.equal(core_periphery_timeline$year, assortativity_window_years)),
+          isTRUE(all.equal(unname(observed_mixing["grandi_curti", ]), core_periphery_timeline$assortativity_congiurati)),
+          isTRUE(all.equal(unname(observed_mixing["longhi", ]), core_periphery_timeline$assortativity_longhi)),
+          isTRUE(all.equal(unname(observed_mixing["preference", ]), core_periphery_timeline$preference_longhi_congiurati)))
+
+#---- 1. Levels: degree-preserving rewiring
+rewired_mixing <- lapply(assortativity_window_graphs, function(window_graph) {
+  replicate(ASSORTATIVITY_REWIRING_REPLICATES,
+            faction_mixing(rewire(window_graph, keeping_degseq(niter = 10 * ecount(window_graph))),
+                           curti_congiurati, longhi))
+})                                                        # list over windows of 3 x replicate
+
+mixing_series_labels <- c(grandi_curti = "Grandi Curti assortativity",
+                          longhi = "Longhi assortativity",
+                          preference = "Longhi-Grandi Curti preference")
+assortativity_null_bands <- bind_rows(lapply(seq_along(assortativity_window_years), function(window) {
+  bind_rows(lapply(names(mixing_series_labels), function(series) {
+    null_values <- rewired_mixing[[window]][series, ]
+    data.frame(year = assortativity_window_years[window], series = series,
+               observed = observed_mixing[series, window],
+               null_mean = mean(null_values),
+               null_low = quantile(null_values, 0.025, names = FALSE),
+               null_high = quantile(null_values, 0.975, names = FALSE))
+  }))
+}))
+assortativity_null_bands$above_band <- assortativity_null_bands$observed > assortativity_null_bands$null_high
+assortativity_null_bands$below_band <- assortativity_null_bands$observed < assortativity_null_bands$null_low
+
+# Summaries for the text
+windows_above_band <- function(series_name) sum(assortativity_null_bands$above_band[assortativity_null_bands$series == series_name])
+years_above_band <- function(series_name) assortativity_null_bands$year[assortativity_null_bands$series == series_name &
+                                                                          assortativity_null_bands$above_band]
+assortativity_n_windows <- length(assortativity_window_years)
+assortativity_null_mean_range <- range(assortativity_null_bands$null_mean[assortativity_null_bands$series != "preference"])
+preference_null_mean_range <- range(assortativity_null_bands$null_mean[assortativity_null_bands$series == "preference"])
+# Last window of the initial run in which the preference index is above the band
+preference_above_band_until <- with(assortativity_null_bands[assortativity_null_bands$series == "preference", ],
+                                    year[which(!above_band)[1] - 1])
+
+#---- 2. Changes: label-reassignment reversal test
+assortativity_reversal_pool <- c(curti_congiurati, longhi)
+assortativity_reversal_n_grandi_curti <- length(curti_congiurati)
+null_mixing <- replicate(ASSORTATIVITY_REVERSAL_REPLICATES, {
+  shuffled_families <- sample(assortativity_reversal_pool)
+  mixing_series(shuffled_families[seq_len(assortativity_reversal_n_grandi_curti)],
+                shuffled_families[-seq_len(assortativity_reversal_n_grandi_curti)])
+})                                                        # 3 x window x replicate
+
+# "Opposite trends" is a claim about the difference between the two intra-faction coefficients
+with_difference <- function(mixing) rbind(mixing, difference = mixing["grandi_curti", ] - mixing["longhi", ])
+observed_mixing_change <- with_difference(observed_mixing)
+null_mixing_change <- array(apply(null_mixing, 3, with_difference),
+                            dim = c(4, assortativity_n_windows, ASSORTATIVITY_REVERSAL_REPLICATES),
+                            dimnames = list(rownames(observed_mixing_change), NULL, NULL))
+
+# Split years: max_intra_curti_assortativity and preference_negative_from, from casenuove.assortativity
+mixing_central_split <- c(grandi_curti = max_intra_curti_assortativity,
+                          longhi = max_intra_curti_assortativity,
+                          difference = max_intra_curti_assortativity,
+                          preference = preference_negative_from)
+
+assortativity_split_years <- function(central_year) {
+  candidate_splits <- central_year + c(-20, -10, -5, 0, 5, 10, 20)
+  candidate_splits[candidate_splits > min(assortativity_window_years) &
+                   candidate_splits <= max(assortativity_window_years)]
+}
+
+assortativity_reversal_tests <- bind_rows(lapply(names(mixing_central_split), function(series) {
+  central_year <- mixing_central_split[[series]]
+  bind_rows(lapply(assortativity_split_years(central_year), function(split_year) {
+    before_split <- assortativity_window_years < split_year
+    observed_change <- mean(observed_mixing_change[series, !before_split]) -
+      mean(observed_mixing_change[series, before_split])
+    null_change <- apply(null_mixing_change[series, , ], 2, function(values)
+      mean(values[!before_split]) - mean(values[before_split]))
+    data.frame(series = series, split = split_year, main_split = split_year == central_year,
+               mean_before = mean(observed_mixing_change[series, before_split]),
+               mean_after = mean(observed_mixing_change[series, !before_split]),
+               observed = observed_change,
+               null_mean = mean(null_change), null_sd = sd(null_change),
+               z = (observed_change - mean(null_change)) / sd(null_change),
+               p_lower = mean(null_change <= observed_change),
+               p_upper = mean(null_change >= observed_change),
+               p_two_sided = mean(abs(null_change - mean(null_change)) >=
+                                    abs(observed_change - mean(null_change))))
+  }))
+}))
+
+# Main split and range of one-sided p over the sensitivity splits, in the direction of the
+# observed change (rise: upper tail; decline: lower tail)
+assortativity_reversal_tests$p_one_sided <- ifelse(assortativity_reversal_tests$observed >= assortativity_reversal_tests$null_mean,
+                                                   assortativity_reversal_tests$p_upper, assortativity_reversal_tests$p_lower)
+assortativity_reversal <- function(series_name) assortativity_reversal_tests[assortativity_reversal_tests$series == series_name &
+                                                                             assortativity_reversal_tests$main_split, ]
+assortativity_reversal_p_range <- function(series_name) range(assortativity_reversal_tests$p_one_sided[assortativity_reversal_tests$series == series_name])
+assortativity_reversal_splits <- function(series_name) range(assortativity_reversal_tests$split[assortativity_reversal_tests$series == series_name])
+
+# Figure: the series of casenuove.assortativity, one per panel, with the rewiring bands (R2 major 3(c))
+assortativity_null_bands$series_label <- factor(mixing_series_labels[assortativity_null_bands$series],
+                                                levels = mixing_series_labels)
+ggplot(assortativity_null_bands, aes(x = year)) +
+  geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "grey80", alpha = 0.6) +
+  geom_line(aes(y = null_mean), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.3) +
+  geom_line(aes(y = observed, color = series_label), linewidth = 0.8) +
+  facet_wrap(~ series_label, ncol = 1, scales = "free_y") +
+  scale_color_manual(values = setNames(c("red", "gold", "goldenrod"), mixing_series_labels), guide = "none") +
+  labs(x = "Year", y = "Coefficient") +
+  theme_minimal()
+@
+
+% SUGGESTED REPLACEMENT for the paragraph starting "This visual impression is reflected in the correlation" (R2 major 2(b), 3 and 3(c)):
+Zero is not, however, the reference value for these measures. The families of the two factions have many more partners than most other families, and in a network without repeated ties, such as ours, families with many partners cannot be linked to each other as often as their numbers of partners alone would imply; a faction of such families therefore shows negative values even when marriages are random. To obtain the reference value, we rewired each network \Sexpr{ASSORTATIVITY_REWIRING_REPLICATES} times, keeping the number of partner families of every family (Figure~\ref{fig:casenuove.assortativity.null}). The mean of the random networks lies between \Sexpr{round(assortativity_null_mean_range[1], 2)} and \Sexpr{round(assortativity_null_mean_range[2], 2)} for the assortativity coefficients and between \Sexpr{round(preference_null_mean_range[1], 2)} and \Sexpr{round(preference_null_mean_range[2], 2)} for the preference index. Against this reference, the \emph{longhi} married within their faction more often than expected in \Sexpr{windows_above_band("longhi")} of the \Sexpr{assortativity_n_windows} windows, including the later ones in which their coefficient is negative; the \emph{grandi curti} did so in \Sexpr{windows_above_band("grandi_curti")} windows, all between \Sexpr{min(years_above_band("grandi_curti"))} and \Sexpr{max(years_above_band("grandi_curti"))}. The preference index is above the band in every window up to \Sexpr{preference_above_band_until}, and mostly within it afterwards.
+
+To check whether the changes could arise by chance, we used the same random reassignments of faction labels as for path lengths and closeness, and computed for each series its mean in the windows ending in \Sexpr{max_intra_curti_assortativity} or later minus its mean in the earlier windows. The decline of the \emph{longhi} coefficient, \Sexpr{round(assortativity_reversal("longhi")$observed, 3)}, is \Sexpr{round(abs(assortativity_reversal("longhi")$z), 2)} standard deviations below the random mean (one-sided $p \Sexpr{format_p(assortativity_reversal("longhi")$p_lower)}$), and the change in the difference between the two coefficients, which measures their opposite trends, is \Sexpr{round(assortativity_reversal("difference")$z, 2)} standard deviations above it (one-sided $p \Sexpr{format_p(assortativity_reversal("difference")$p_upper)}$). For split years between \Sexpr{assortativity_reversal_splits("longhi")[1]} and \Sexpr{assortativity_reversal_splits("longhi")[2]}, the one-sided $p$-values stay below \Sexpr{sprintf("%.2f", ceiling(assortativity_reversal_p_range("longhi")[2] * 100) / 100)} and \Sexpr{sprintf("%.2f", ceiling(assortativity_reversal_p_range("difference")[2] * 100) / 100)}, respectively. The rise of the \emph{grandi curti} coefficient on its own is not robust to the choice of split year ($p$ between \Sexpr{sprintf("%.2f", assortativity_reversal_p_range("grandi_curti")[1])} and \Sexpr{sprintf("%.2f", assortativity_reversal_p_range("grandi_curti")[2])}), and the decline of the preference index after \Sexpr{preference_negative_from} is not significant (one-sided $p \Sexpr{format_p(assortativity_reversal("preference")$p_lower)}$): random sets of families of the same size show a similar decline.
+
+% old text: This visual impression is reflected in the correlation between the two assortativity series, which changes from \Sexpr{round(cor_pre$estimate,2)} before \Sexpr{longest_start} to \Sexpr{round(cor_within$estimate,2)} thereafter (both statistically significant), indicating that the two factions changed from following opposite assortativity trends to evolving in the same direction. The inter-faction coefficient follows a similar downward trajectory to that of the \emph{longhi}.
+% SUGGESTED REPLACEMENT for the paragraph starting "These trends suggest that, during the first half":
+These results suggest that the preference of the \emph{longhi} for marriages within their own faction weakened markedly during the sixteenth century, while the \emph{grandi curti}, who showed none at the beginning of the period, married within their faction somewhat more often than expected between about \Sexpr{min(years_above_band("grandi_curti"))} and \Sexpr{max(years_above_band("grandi_curti"))}. The fall of the \emph{longhi} coefficient below zero after the mid-sixteenth century does not mean that they avoided each other: in most windows it remains above what their numbers of partners imply. Until about \Sexpr{preference_above_band_until}, the \emph{longhi} also married into the \emph{grandi curti} more often than expected; afterwards, they married the \emph{grandi curti} about as often as the rest of the patriciate, although this change is not significant under random reassignment of labels.
+
+% Old text: These trends suggest that, during the first half of the sixteenth century, the \emph{grandi curti} developed a slight preference for marriages within their own political group, whereas the \emph{longhi} changed a weak endogamous preference to the opposite. After the mid-sixteenth century, the assortativity of the \emph{longhi} falls below zero, indicating that marriages outside the faction became increasingly common. At the same time, the continued decline of the inter-faction coefficient suggests that these extra-faction marriages were progressively less concentrated on the \emph{grandi curti} alone and increasingly involved the wider patriciate.
+
+% SUGGESTED REPLACEMENT for the paragraph starting "This pattern is consistent with the convergence" (the convergence of intra-faction ASPL is not significant; only the extra-faction ASPL and closeness reversals are):
+This pattern is consistent with the changes observed in the proximity measures discussed above. As the \emph{longhi} married increasingly outside their faction, the structural distinction between the two political groups became less pronounced, at the same time as the reversals in extra-faction path lengths and closeness centrality.
+% Old Text: This pattern is consistent with the convergence observed in the proximity measures discussed above. As marriages increasingly crossed traditional factional boundaries, the structural distinction between the two political groups became progressively less pronounced, contributing to the convergence in average path lengths and closeness centrality.
 
 <<casenuove.number_of_marriages, echo=F, message=F, fig.cap="Temporal evolution of the different categories of marriages.", fig.height=4, fig.pos="h!tb">>=
 ggplot( number_of_marriages, aes(x = year)) +
