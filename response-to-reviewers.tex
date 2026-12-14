@@ -231,6 +231,10 @@ overstate the evidence.
       extra-faction path lengths between the two factions; the extra-faction
       gap shows a significant reversal around 1560, consistent with the one in
       closeness, as described in the response to \ref{rev2:aspl}.
+    \item The correlation between the two assortativity series before and
+      after the split has been replaced by the same test, applied to each
+      series and to the difference between them, as described in the response
+      to \ref{rev2:assortativity}.
     \end{itemize}
 \end{reply}
 
@@ -330,6 +334,15 @@ degrees imply;
 %      now also read against random reassignments of faction labels that
 %      keep the size of the factions, as described in the response to minor
 %      comment 7.
+    \item The assortativity coefficients of the two factions and the
+      \emph{longhi}--\emph{grandi curti} preference index are now compared, in
+      every window, with 200 degree-preserving rewirings of the network that
+      keep the number of distinct families each family is married into, so that
+      their values are read against what the families' degrees imply rather
+      than against zero. This is shown in the new Figure whose caption starts
+      ``Intra-faction assortativity coefficients and \emph{longhi}--\emph{grandi
+        curti} preference index...'', and discussed in the paragraph starting
+      ``Zero is not, however, the reference value for these measures''.
     \item TBD % we have also made the same for others, we need to tomplete
     \end{itemize}
 \end{reply}
@@ -365,6 +378,7 @@ counts) rather than by eye; and
 \end{point}
 
 \begin{point}
+  \label{rev2:assortativity}
 (c) report confidence bands from the null models in comment 2
 on every time-series figure, so readers can tell signal from noise. Values of assortativity between
 -0.025 and 0.05 (Figure 9) are very small, and the text describes them as preferences without
@@ -387,7 +401,24 @@ showing they differ from zero.\end{point}
       reassignments of labels applied to every window, and for a range of
       split years; only the extra-faction one is retained as a result, as
       described in the response to \ref{rev2:aspl}.
-    \item TBD % addressing the assortativity gap, for instance
+    \item The assortativity coefficients and the preference index are now
+      plotted with the 95\% band and the mean of 200 degree-preserving
+      rewirings of each network, in the new Figure whose caption starts
+      ``Intra-faction assortativity coefficients and \emph{longhi}--\emph{grandi
+        curti} preference index...''. Since the faction families have many more
+      marriage partners than most other families, the reference value of these
+      measures is not zero, and the text now describes them only relative to
+      this band, in the paragraph starting ``Zero is not, however, the reference
+      value for these measures''.
+    \item The changes in these series are tested in the same way as the
+      closeness and path-length reversals, with random reassignments of faction
+      labels applied to every window and a range of split years. This test
+      replaces the correlation between the two assortativity series, as
+      described in the paragraph starting ``What changes around the middle of
+      the sixteenth century is the behavior of the \emph{longhi}''. Its
+      interpretation, in relation to the change in the structural position of
+      the \emph{grandi curti}, is given in the paragraph starting ``Around the
+      middle of the sixteenth century, therefore''.
     \end{itemize}
 \end{reply}
 
@@ -488,7 +519,17 @@ results on faction-level cohesion should be read.
     this is the new Figure 6 % Please finally check if it stays the same.
     The analysis proves that the set of \emph{grandi curti} and \emph{longhi} families marry into is not different to what would be expected from the simulated random
     sets, although there is an interesting trend of increasing modularity by the end of the period, when it no longer seems to have an influence in which doge is elected since it's node-level properties which have the greatest
-    bearing on the outcome, as proved in the paper.   \end{reply}
+    bearing on the outcome, as proved in the paper.
+
+    As regards assortativity, its values are now read against degree-preserving
+    rewirings of each network instead of against zero, and the changes in the
+    tendency of each faction to marry within itself after 1550 are tested
+    against random reassignments of faction labels. This is described in the
+    paragraphs starting ``Zero is not, however, the reference value for these
+    measures'' and ``What changes around the middle of the sixteenth century is
+    the behavior of the \emph{longhi}'', as well as in the response to
+    \ref{rev2:assortativity}.
+\end{reply}
 
     
 \begin{point} Minor comments
@@ -550,9 +591,13 @@ formally.
   We have now defined it formally in the paragraph starting ``To address this
   question...''. It is defined as the preference of the {\em longhi} over the
   {\em grandi curti}. The result is now plotted in the Figure whose caption
-  starts with ``Evolution of intra-caption assortativity...''. Although
+  starts with ``Evolution of intra-faction assortativity coefficients...''. Although
   numerically the results have changed slightly, with change of preferences
-  occurring at a later time, the general trends have not changed.
+  occurring at a later time, the general trends have not changed. Its values,
+  like those of the intra-faction coefficients, are now read against
+  degree-preserving rewirings of each network, and its change is tested
+  against random reassignments of faction labels, as described in the
+  response to \ref{rev2:assortativity}.
 \end{reply}
 
 \begin{point} 
