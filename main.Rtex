@@ -1863,6 +1863,22 @@ These results suggest that the preference of the \emph{longhi} for marriages wit
 This pattern is consistent with the changes observed in the proximity measures discussed above. As the \emph{longhi} married increasingly outside their faction, the structural distinction between the two political groups became less pronounced, at the same time as the reversals in extra-faction path lengths and closeness centrality.
 % Old Text: This pattern is consistent with the convergence observed in the proximity measures discussed above. As marriages increasingly crossed traditional factional boundaries, the structural distinction between the two political groups became progressively less pronounced, contributing to the convergence in average path lengths and closeness centrality.
 
+% OPTIONAL SUGGESTED PARAGRAPH (not requested by the reviewers; to follow the paragraph above, if used):
+% The emergence of community structure after \Sexpr{modularity_shift_year} (Section~\ref{...}) does not contradict this convergence. We measured, in each window, how well the communities found by the Leiden algorithm separate the \emph{longhi} from the \emph{grandi curti}, using the normalized mutual information between faction and community among the \Sexpr{length(c(curti_congiurati, longhi))} faction families, and compared it with \Sexpr{format(..., big.mark=",")} random reassignments of the faction labels among the same families. The two factions never formed separate communities: the normalized mutual information never exceeds \Sexpr{round(max(...$nmi), 2)}. Until about 1600, however, the communities separated the two factions more than random reassignments in \Sexpr{...} of the windows, while from \Sexpr{modularity_shift_year} on they never did. The community structure that appears at the end of the dogal monopoly therefore cuts across the old factional line rather than following it: as the distinction between \emph{longhi} and \emph{grandi curti} faded, the marriage network became divided along different lines.
+%
+% INSTRUCTIONS FOR CLAUDE, if the authors decide to use the paragraph above:
+% - Script: script/faction-community-alignment.R (the authors run it themselves, from the repository root). It writes
+%   data/faction-community-alignment.csv (one row per window: year, modularity, nmi, null_nmi_mean,
+%   null_nmi_high = 97.5% quantile, p_upper; 1000 label shuffles, LABEL_SHUFFLES in the script) and the chart
+%   figures/faction-community-alignment.png (NMI against the null band, dotted line at the modularity shift).
+% - Do not recompute in main.Rtex: add a new chunk that reads the CSV, e.g. faction_community_alignment <- read.csv("data/faction-community-alignment.csv"),
+%   and fill the \Sexpr placeholders above from it: max(nmi); number of windows with p_upper < 0.025 and year < modularity_shift_year;
+%   none with year >= modularity_shift_year (check this, results vary between runs since there is no seed).
+% - If a figure is wanted, redraw it in that chunk from the CSV with the ggplot code at the end of the script (drop title and subtitle, move them into the caption).
+% - Fill \ref{...} with the label of the subsection where modularity and modularity_shift_year are discussed (paragraph starting "The difference between observed and randomized modularity").
+% - Wording caveats: the significant windows before 1600 are scattered, not a continuous run, so do not write "increasingly"; after 1605 the claim is "no evidence that communities follow the faction line", not "communities are independent of factions".
+% - The open question (what the post-1605 communities do separate: other curti, later admissions, wealth, the demographic restriction of Section 5) is not answered by this script.
+
 <<casenuove.number_of_marriages, echo=F, message=F, fig.cap="Temporal evolution of the different categories of marriages.", fig.height=4, fig.pos="h!tb">>=
 ggplot( number_of_marriages, aes(x = year)) +
   geom_line(aes(y = intra_congiurati, color = "Grandi Curti")) +
