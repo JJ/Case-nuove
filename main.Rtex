@@ -1180,8 +1180,6 @@ The second feature is the gradual erosion of the \emph{grandi curti}’s early a
 # ASPL computed as in distances_window: main component, unweighted, mean of the full
 # distance block (self-pairs included), so observed values match Figure casenuove.analysis.
 ASPL_REVERSAL_REPLICATES <- 1000
-format_p <- function(p) if (p < 0.01) "< 0.01" else sprintf("= %.2f", p)
-
 aspl_window_years <- window_sequence + DEPTH_IN_YEARS
 aspl_distance_matrices <- lapply(window_sequence, function(first_year) {
   marriages_in_window <- noble_marriages_filtered %>%
