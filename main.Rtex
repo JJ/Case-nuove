@@ -1264,7 +1264,24 @@ format_p <- function(p) if (p < 0.01) "< 0.01" else sprintf("= %.2f", p)
 
 Although this chart is useful for visual exploration, we need to check if what happens is in some way statistical significant, so that we can affirm that the structure of both factions undergo a significant change; we will use a null model for that: in each window, we compute the difference between the extra-ASPL of the \emph{grandi curti} and that of the \emph{longhi}, and the change in its mean before and after the (visually observed) crossover. The null model consists on \Sexpr{format(ASPL_REVERSAL_REPLICATES, big.mark=",")} random faction-size and number--of-pairs-preserving reassignments of faction labels among the families in the two factions; it uses the same labels in every window. The extra-faction gap increases by \Sexpr{round(extra_aspl_reversal$observed, 3)} after \Sexpr{extra_aspl_crossover_year}, \Sexpr{round(extra_aspl_reversal$z, 2)} standard deviations above the random mean (one-sided $p \Sexpr{format_p(extra_aspl_reversal$p_upper)}$), and the one-sided $p$-value stays below \Sexpr{sprintf("%.2f", ceiling(extra_aspl_max_p * 100) / 100)} for every split year between \Sexpr{min(extra_aspl_splits)} and \Sexpr{max(extra_aspl_splits)}. %For intra-ASPL there's no significant difference - JJ
 
-What we observe, then, is that the position of the \emph{grandi curti} with respect to the rest of the patriciate thus worsened significantly around the middle of the sixteenth century, roughly at the same time as the peak in the size of the marriage network that can be observed in Figure~\ref{fig:casenuove.cohesiveness.setup}. % closeness reversal discussed below -- taking off this forward reference
+<<casenuove.network.size.robustness, echo=F, message=F>>=
+# Robustness of the reversals to the contraction of the network (R2, major 2c).
+# From script/network-size-confound.R: label-shuffle tests of the reversals (same design as above)
+# with the families absent from the last window removed from every window ("constant pool"),
+# with every window reduced to the same number of families ("equal size", median over
+# downsamplings) and with the number of families as covariate.
+network_size_windows <- read.csv("data/network-size-windows.csv")
+network_size_tests <- read.csv("data/network-size-reversal-tests.csv")
+largest_network_year <- year_at_max(network_size_windows, "number_of_families")
+network_size_controls <- network_size_tests %>%
+  filter(condition %in% c("constant pool", "equal size", "number of families as covariate"),
+         series %in% c("extra_aspl", "closeness"))
+network_size_controls_max_p <- max(network_size_controls$p_one_sided)
+@
+
+% The footnote answers R2 major 2c)
+What we observe, then, is that the position of the \emph{grandi curti} with respect to the rest of the patriciate thus worsened significantly around the middle of the sixteenth century\footnote{\label{fn:network.size}This reversal does not follow from the contraction of the marriage network after its largest extent, in the window ending in \Sexpr{largest_network_year}: it remains significant (one-sided $p \leq \Sexpr{sprintf("%.2f", ceiling(network_size_controls_max_p * 100) / 100)}$) when the families that disappear from the marriage records by the last graph considered are removed from every window, when every window is reduced to the same number of families, and when the number of families is included as a covariate.}. % closeness reversal discussed below -- taking off this forward reference
+
 Their group cohesion eroded later and more gradually: the intra-faction gap changes by \Sexpr{round(intra_aspl_reversal$observed, 3)} after \Sexpr{intra_aspl_crossover_year}, a convergence that cannot be distinguished from random reassignments of labels, but which, together with the extra-faction reversal, completes the erosion of whatever advantage the \emph{grandi curti} had from the beginning of the monopoly period.
 
 % VERIFICARE OVERLAP CON FRASE PRECEDENTE The \emph{grandi curti}’s early proximity to the rest of the patriciate may have helped them build the broad coalitions that sustained the \emph{curti}’s monopoly of the dogeship. By the early seventeenth century, this advantage had eroded even though the monopoly continued until 1612. These changes in the marriage network may help explain why the monopoly became harder to sustain.
@@ -1523,7 +1540,8 @@ In 1500, the two distributions are relatively compact and approximately bell-sha
 In \Sexpr{years_of_interest[3]}, the average values have largely converged, with the \emph{longhi} retaining only a slight advantage. Although both factions retain a heterogeneous internal structure, their distributions become increasingly similar. This suggests that average closeness alone provides only a partial description of the structural differences between the two factions.
 
 Taken together, the evidence presented in this section provides further insight into the research questions motivating this study. It suggests that the \emph{grandi curti} enjoyed a structural advantage until the second half of the sixteenth century, an advantage that may have facilitated the formation of the broad coalitions required to sustain the \emph{curti} long-standing monopoly over the dogeship. At the same time, it points to a gradual convergence between the two principal factions around the turn of the seventeenth century.
-Interestingly, this transition occurs at approximately the same time as the patrician network reaches its maximum size and subsequently begins to contract (as it can be seen in Figure~\ref{fig:casenuove.cohesiveness.setup}). Although this temporal coincidence does not establish a causal link, it suggests that changes in the size of the marriage pool may have contributed to the broader reorganization of the network.
+
+Interestingly, this transition occurs at approximately the same time as the patrician network reaches its maximum size and subsequently begins to contract (as it can be seen in Figure~\ref{fig:casenuove.cohesiveness.setup}), although we have shown that this contraction does not account for the change in the relative position of the two factions (see footnote~\ref{fn:network.size}).
 
 \subsection{Network Reorganization}\label{ssec:reorganization}
 
