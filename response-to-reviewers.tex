@@ -12,8 +12,9 @@
 \usepackage{fullpage}
 \usepackage{natbib} 
 % import Eq and Section references from the main manuscript where needed
-% \usepackage{xr}
-% \externaldocument{manuscript}
+% (compile main.Rtex first: the references below are read from main.aux)
+\usepackage{xr}
+\externaldocument{main}
 
 % package needed for optional arguments
 \usepackage{xifthen}
@@ -348,21 +349,23 @@ degrees imply;
 \end{reply}
 
 \begin{point}
-
-and (c) consider also an ERGM or a weighted stochastic block model per
+... and (c) consider also an ERGM or a weighted stochastic block model per
 window, with faction homophily and family size as terms. This step would also help separate the
 demographic explanation the authors raise in Section 5 (restricted marriage after 1550) from
 strategic choice.
 \end{point}
 
 \begin{reply}
-  We thank the reviewer for this suggestion. We have addressed the two
-  concerns these models target, family size and faction homophily, with null
+   We have addressed the two
+  concerns this point targets, family size and faction homophily, with null
   models applied consistently throughout the paper: degree-preserving
   rewirings of each network, which keep the number of distinct families each
   family is married into, for community structure and assortativity; and
   random reassignments of faction labels that keep the size of the factions
-  and are applied to every window, for closeness and path lengths.
+  and are applied to every window, for closeness and path lengths. Every result
+  is now read against these models, with text stating when it differs
+  significantly from them; in general, as stated as answer to other points, null
+  models support our main line of argument or are compatible with it.
 
   We have also checked that the change in the relative position of the two
   factions is not a consequence of the contraction of the marriage network in
@@ -372,7 +375,10 @@ strategic choice.
   to the same number of families, and when the number of families is included
   as a covariate. This is reported in the footnote to the paragraph starting
   ``What we observe, then, is that the position of the \emph{grandi
-    curti}...''. The demographic changes mentioned in the conclusions are
+    curti}...''; we have tried to keep this statement and with no chart support
+  but the data for those simulations is preserved and will be published along
+  the paper, along with the script that generates it.
+  The demographic changes mentioned in the conclusions are
   therefore context for the reorganization of the network as a whole, and are
   not needed to account for the change in the relative position of the two
   factions.
@@ -383,7 +389,7 @@ strategic choice.
 Consecutive 75-year windows shifted by five years share about 93\% of their marriages. The
 series in Figures 4 to 10 are therefore smoothed by construction and strongly autocorrelated. Put
 differently, each network in the paper covers 75 years, and the next one starts 5 years later. Thus,
-two consecutive windows share 70 of their 75 years: about 93% of the marriages are the same.
+two consecutive windows share 70 of their 75 years: about 93\% of the marriages are the same.
 The windows ending in 1580 and 1585, for example, both contain everything from 1510 to 1580.
 They differ only by the marriages of 1505–1510, which drop out, and those of 1580–1585, which
 come in. However, the correlations reported on pp. 25 and 29 (closeness changes 0.56 versus
@@ -600,9 +606,7 @@ use, and report the communities found and how they map onto factions.
   networks remains small (below 0.02).
 
   These changes have been introduced in the paper in the paragraph
-  starting \begin{quote}
-    To check whether the main connected component...
-    \end{quote}
+  starting ``\ref{start:modularity.null}...'' (page~\pageref{par:modularity.null}).
   \end{reply}
 
 \begin{point}
@@ -651,7 +655,7 @@ triads among high-degree families).
   closeness (see the response to \ref{rev2:closeness}), what is tested is
   the change in the gap between the two factions after the crossover, and
    the test is repeated for split years around it. Results are reported in the
-   paragraph that starts with ``To check whether these crossovers could arise by chance...''
+   paragraph that starts with ``\ref{start:aspl.reversal}...'' (page~\pageref{par:aspl.reversal}).
 \end{reply}
 
 \begin{point}
