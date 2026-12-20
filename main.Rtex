@@ -1537,23 +1537,28 @@ group_means <- closeness_snapshots %>%
   group_by(year, Faction) %>%
   summarise(mean_closeness = mean(closeness), mean_betweenness = mean(betweenness), .groups = "drop")
 
-ggplot(closeness_snapshots, aes(x = closeness, fill = Faction, color = Faction)) +
-  geom_density(alpha = 0.4, linewidth = 0.8) +
-  geom_rug(aes(color = Faction), sides = "b", linewidth = 0.6, alpha = 0.7, show.legend = FALSE) +
-  geom_vline(data = group_means, aes(xintercept = mean_closeness, color = Faction),
-             linetype = "dashed", linewidth = 0.8, show.legend = FALSE) +
-  facet_wrap(~ year, ncol = 1) +
-  scale_fill_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
-  scale_color_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
-  labs(x = "Closeness centrality", y = "Density") +
-  theme_minimal()
+# Figure dropped (plan B in plan-closeness-figures.md): densities of 16 and 24 families in
+# hand-picked years. The loop above stays, since closeness_snapshots feeds
+# casenuove.betweenness.evolution.
+# ggplot(closeness_snapshots, aes(x = closeness, fill = Faction, color = Faction)) +
+#   geom_density(alpha = 0.4, linewidth = 0.8) +
+#   geom_rug(aes(color = Faction), sides = "b", linewidth = 0.6, alpha = 0.7, show.legend = FALSE) +
+#   geom_vline(data = group_means, aes(xintercept = mean_closeness, color = Faction),
+#              linetype = "dashed", linewidth = 0.8, show.legend = FALSE) +
+#   facet_wrap(~ year, ncol = 1) +
+#   scale_fill_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
+#   scale_color_manual(values = c("Grandi Curti" = "red", "Longhi" = "gold")) +
+#   labs(x = "Closeness centrality", y = "Density") +
+#   theme_minimal()
+
+# Family-level comparison of closeness, grandi curti vs longhi, Wilcoxon rank-sum test per window.
+# From script/closeness-null-model.R (75-year windows, as in this paper) and
+# script/closeness-25-year-windows.R (non-overlapping 25-year windows).
+closeness_wilcoxon_75y <- read.csv("data/closeness-wilcoxon-windows.csv")
+closeness_wilcoxon_25y <- read.csv("data/closeness-25y-windows.csv")
+closeness_wilcoxon_75y_min_p <- min(closeness_wilcoxon_75y$p_two_sided)
+closeness_wilcoxon_25y_min_p <- min(closeness_wilcoxon_25y$p_two_sided)
 @
-
-Faction averages can mask differences in closeness among families within each group. Figure~\ref{fig:casenuove.closeness.histo} shows the density of closeness centrality for the \emph{longhi} and the \emph{grandi curti} in three representative years: \Sexpr{paste(years_of_interest, collapse=", ")}. 
-
-% This has changed also. Not so completely, but the details are wrong. We need to change the next paragraphs.
-In 1500, the two distributions are relatively compact and approximately bell-shaped, with the \emph{grandi curti} centered at slightly higher values of closeness than the \emph{longhi}. By \Sexpr{years_of_interest[2]}, when the \emph{longhi} had already overtaken the \emph{grandi curti} in average closeness, the picture has changed substantially. Both distributions become increasingly right-skewed and develop multiple peaks, indicating the emergence of subgroups of families with relatively high closeness and a more differentiated internal structure within each faction. 
-In \Sexpr{years_of_interest[3]}, the average values have largely converged, with the \emph{longhi} retaining only a slight advantage. Although both factions retain a heterogeneous internal structure, their distributions become increasingly similar. This suggests that average closeness alone provides only a partial description of the structural differences between the two factions.
 
 Taken together, the evidence presented in this section provides further insight into the research questions motivating this study. It suggests that the \emph{grandi curti} enjoyed a structural advantage until the second half of the sixteenth century, an advantage that may have facilitated the formation of the broad coalitions required to sustain the \emph{curti} long-standing monopoly over the dogeship. At the same time, it points to a gradual convergence between the two principal factions around the turn of the seventeenth century.
 
