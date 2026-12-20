@@ -878,8 +878,8 @@ transition_year <- data.frame( year= integer(),
                                global_transitivity = numeric(),
                                edge_density = numeric(),
                                average_constraint = numeric(),
+                               average_constraint_binary = numeric(),
                                gini_constraint = numeric(),
-                               # modularity = numeric(),
                                ratio = numeric()
 )
 
@@ -1028,7 +1028,8 @@ for (y in window_sequence ) {
   global_transitivity <- transitivity(marriage_graph_main, type="global")
   this_edge_density <- edge_density(marriage_graph_main)
   constraints <- constraint( marriage_graph_main)
-
+  constraints_binary <- constraint( marriage_graph_main, weights = rep(1, ecount(marriage_graph_main)))
+  
   # Unused: CPM objective by default gives singleton partitions; see modularity_vs_null()
   # communities <- cluster_leiden(marriage_graph_main, resolution = 1)
 
@@ -1040,8 +1041,8 @@ for (y in window_sequence ) {
                                         global_transitivity = global_transitivity,
                                         edge_density = this_edge_density,
                                         average_constraint = mean(constraints),
+                                        average_constraint_binary = mean(constraints_binary),
                                         gini_constraint = compute_gini( constraints),
-                                        # modularity = modularity_score,
                                         ratio = global_transitivity/this_edge_density)
   )
   
@@ -1562,30 +1563,23 @@ Interestingly, this transition occurs at approximately the same time as the patr
 
 \subsection{Network Reorganization}\label{ssec:reorganization}
 
-To investigate whether the changes observed in proximity and centrality reflects a broader reorganization of the marriage network, Figure~\ref{fig:casenuove.constraint} reports the evolution of three global network measures: edge density (magenta), average Burt's constraint (coral), and global transitivity (dark blue). Together, these measures capture complementary aspects of network organization and provide a more global perspective on the structural changes observed in the proximity measures.
+In all cases, and in order to prevent the number of marriages between two families from introducing  any kind of bias, we will apply all measures on the binary network, where families are either connected by marriage or not.
 
-<<casenuove.constraint, echo=F, fig.cap="Temporal evolution of three global network structural metrics: global transitivity, average constraint, and edge density.", fig.height=3, fig.pos="h!tb">>=
-# ggplot( transition_year, aes(x=year))+ geom_line( aes(y=global_transitivity, color="Global transitivity")) + 
-#   geom_line( aes(y=edge_density, color="Edge density"))+
-#   geom_line( aes(y=average_constraint, color="Average constraint")) + 
-#   scale_color_manual( name=NULL,
-#                       values = c("Global transitivity" = "darkblue", 
-#                                  "Edge density" = "darkgreen",
-#                                  "Average constraint" = "darkgray"))+
-#   theme_minimal() + 
-#   labs(y="Structural variable values")
+To investigate whether the changes observed in proximity and centrality reflect a broader reorganization of the marriage network, we examine three global network measures: edge density, average Burt's constraint, and global transitivity. Figure~\ref{fig:casenuove.constraint} reports the evolution of the last two (coral and dark blue, respectively). Together, these measures along with transitivity (which we will work on later) capture complementary aspects of network organization and provide a more global perspective on the structural changes observed in the proximity measures.
 
+% Previous caption: fig.cap="Temporal evolution of three global network structural metrics: global transitivity, average constraint, and edge density."
+<<casenuove.constraint, echo=F, fig.cap="Temporal evolution of two global network structural metrics: global transitivity and average constraint.", fig.height=3, fig.pos="h!tb">>=
+
+# R2 major 2: raw edge density depends on network size; it is now shown only as the
+# baseline of transitivity, in casenuove.transitivity.density below
 ggplot(transition_year, aes(x = year)) +
   geom_line(aes(y = global_transitivity, color = "Global transitivity")) +
-  geom_line(aes(y = edge_density, color = "Edge density")) +
-  geom_line(aes(y = average_constraint, color = "Average constraint")) +
+  geom_line(aes(y = average_constraint_binary, color = "Average constraint")) +
   scale_color_manual(
     name = NULL,
     values = c("Global transitivity" = "darkblue",
-             "Edge density" = "magenta1",
              "Average constraint" = "coral"),
-    # This argument forces the specific order you requested:
-    limits = c("Global transitivity", "Average constraint", "Edge density")
+    limits = c("Global transitivity", "Average constraint")
   ) +
   theme_minimal() +
   labs(y = "Structural variable values")
@@ -1593,17 +1587,41 @@ ggplot(transition_year, aes(x = year)) +
 min_constraint_year <- transition_year[which(transition_year$average_constraint == min(transition_year$average_constraint)),]$year
 max_density_year <- transition_year[which(transition_year$edge_density == max(transition_year$edge_density)),]$year
 max_transitivity_year <- transition_year[which(transition_year$global_transitivity == max(transition_year$global_transitivity)),]$year
+# Computed here, not in casenuove.transitivity.density, so the text before that figure can use it
+# max_transitivity_ratio_year <- transition_year[which.max(transition_year$ratio), ]$year  # is the first window, not informative
+transition_year_sorted <- transition_year[order(transition_year$year), ]
+min_transitivity_ratio_year <- transition_year_sorted$year[which.min(transition_year_sorted$ratio)]
+# Window at the end of the largest drop between consecutive windows
+steepest_ratio_drop_year <- transition_year_sorted$year[which.min(diff(transition_year_sorted$ratio)) + 1]
+# Plateaus before and after the 1550 reversal in the faction gaps
+transitivity_ratio_before_1550 <- round(mean(transition_year_sorted$ratio[transition_year_sorted$year <= 1550]), 1)
+transitivity_ratio_after_1550 <- round(mean(transition_year_sorted$ratio[transition_year_sorted$year > 1550]), 1)
+min_transitivity_ratio <- round(min(transition_year_sorted$ratio), 1)
+max_transitivity_ratio <- round(max(transition_year_sorted$ratio), 1)
 @
 
-
-
-Edge density, defined as the ratio between observed and possible marriage ties, increases gradually until approximately \Sexpr{max_density_year}, after which it begins to decline. On its own, however, this trend is difficult to interpret, because edge density depends jointly on the number of marriage ties and the size of the network. 
+Edge density, defined as the ratio between observed and possible marriage ties, increases gradually until approximately \Sexpr{max_density_year}, after which it begins to decline. Because it depends jointly on the number of marriage ties and on the number of families, and the latter falls from the late sixteenth century onward, we do not interpret it on its own, but use it as the baseline against which closure is assessed below.
 
 The second measure we consider is average Burt's constraint \citep{burt1992structural}, which is computed from the density of each family's ego network and measures the extent to which a family's marriage ties are concentrated within a tightly interconnected local neighborhood rather than connecting otherwise separate parts of the network. In Burt's terminology, low constraint is associated with brokerage across structural holes. As shown in the figure, average constraint declines throughout most of the period, reaching its minimum around \Sexpr{min_constraint_year}, before increasing slightly during the last years of the study period. At least part of its decline is likely to reflect the gradual disappearance of peripheral families with only one or very few marriage ties, whose constraint is necessarily high.
 
-The behavior of the final measure, global transitivity, is more informative. It measures the tendency of marriages to form closed triangles and reaches its maximum around \Sexpr{max_transitivity_year}, well before edge density reaches its peak. Thus, although the network continues to become denser for some decades, new marriage ties contribute progressively less to local closure.  In other words, the observed pattern of marriages increasingly connected families that do not already share common neighbors, suggesting a gradual change in the organization of the marriage network. This interpretation is consistent with the changes observed in the proximity measures discussed above. As marriages increasingly connected previously separate parts of the network, the distinction between the two elite factions became progressively less pronounced.
+The behavior of the final measure, global transitivity, is more informative. It measures the tendency of marriages to form closed triangles and reaches its maximum around \Sexpr{max_transitivity_year}, well before edge density reaches its peak. Raw transitivity, however, also depends on density, which keeps rising until \Sexpr{max_density_year} largely because the number of families shrinks, so its peak cannot be read on its own.
 
-Overall, these three measures suggest that the reorganization of the marriage network was gradual rather than abrupt. Although all three eventually reverse their trend, they do so at different times, indicating that different aspects of the network responded on different timescales. In particular, the decline in global transitivity suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
+Closure is therefore better assessed relative to density. In a random network with the same number of families and ties, global transitivity would be approximately equal to edge density. This is why we are checking it in Figure~\ref{fig:casenuove.transitivity.density}, which reports the ratio between the two, that measures how much more closed the marriage network is than chance alone would produce.
+
+Throughout the period the marriage network is between \Sexpr{min_transitivity_ratio} and \Sexpr{max_transitivity_ratio} times more transitive than a random network of the same density, so closure remains a defining feature of the patriciate. Its excess over chance, however, falls from an average of \Sexpr{transitivity_ratio_before_1550} in the windows ending before 1550 to \Sexpr{transitivity_ratio_after_1550} afterwards, and keeps declining until about \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly, before recovering slightly; new marriage ties thus contribute progressively less to local closure from the mid-sixteenth century onward. The decline of raw transitivity after \Sexpr{max_transitivity_year} therefore understates the change: relative to density, closure had been weakening for several decades before that.
+
+Each triad that fails to close leaves two families connected only through a third, a structural hole in the sense of \citet{burt1992structural}; well before the end of the monopoly, the marriage network  offered growing room for brokerage between families, whose political relevance we examine in Section~\ref{ssec:brokerage}.
+
+<<casenuove.transitivity.density, echo=F, fig.cap="Global transitivity relative to edge density (binary network). A value of 1 corresponds to the closure expected in a random network of the same size and density.", fig.height=3, fig.pos="h!tb">>=
+# R2 major 2: transitivity normalised by its random-graph expectation (edge density),
+# ratio = global_transitivity / edge_density, computed in transition_year
+ggplot(transition_year, aes(x = year, y = ratio)) +
+  geom_line(color = "magenta1") +
+  theme_minimal() +
+  labs(x = "Year", y = "Transitivity / edge density")
+@
+
+Overall, these measures suggest that the reorganization of the marriage network was gradual rather than abrupt, although its sharpest step, the drop in closure relative to density around \Sexpr{steepest_ratio_drop_year}, coincides with the reversal in the relative position of the two factions. Both average constraint and closure (transitivity) relative to density reach their minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly. The decline in closure suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
 
 % Previous caption: fig.cap="Evolution of assortativity coefficients by factional affiliation."
 <<casenuove.assortativity, echo=F, message=F, fig.cap="Evolution of intra-faction assortativity coefficients and the \\emph{longhi}--\\emph{grandi curti} preference index.",  fig.pos="h!tb", fig.height=4>>=
