@@ -306,6 +306,16 @@ We thank the reviewer for this suggestion. That is correct, and we have taken ex
 \begin{itemize}
   \item Since big families could marry several times with other families and then distort betweenness, we have normalized edge distances to 1, so that   betweenness and closeness are now computed taking that into account. That
     implies a change in all charts that use them; however, since there were relatively few cases, general shape and trends do not change.
+  \item The global measures used to describe the reorganization of the
+    marriage network (edge density, average constraint and global
+    transitivity) are now all computed on the binary network, in which two
+    families are either connected by marriage or not, so that the number of
+    marriages between them plays no role. This is stated in the paragraph
+    starting ``\ref{start:binary.network}...''
+    (page~\pageref{par:binary.network}). Edge density, which depends on the
+    number of families, is no longer interpreted on its own, but used as the
+    baseline against which transitivity is read, as described in the reply to
+    point (b) below.
   \end{itemize}
 % More to come
 \end{reply}
@@ -345,6 +355,15 @@ degrees imply;
       ``Intra-faction assortativity coefficients and \emph{longhi}--\emph{grandi
         curti} preference index...'', and discussed in the paragraph starting
       ``Zero is not, however, the reference value for these measures''.
+    \item Global transitivity, which also depends on the size and density of
+      the network, is now read against the transitivity expected in a random
+      network with the same number of families and ties, that is, as the ratio
+      between transitivity and edge density. This is shown in the new Figure
+      whose caption starts ``Global transitivity relative to edge
+      density...'', and discussed in the paragraphs starting
+      ``\ref{start:closure.density}...'' (page~\pageref{par:closure.density})
+      and ``\ref{start:closure.decline}...''
+      (page~\pageref{par:closure.decline}).
     \item TBD % we have also made the same for others, we need to tomplete
     \end{itemize}
 \end{reply}
@@ -573,6 +592,10 @@ should each be labelled weighted or binary.
   are introduced, and path lengths, closeness and betweenness are all computed on
   these distances, so that a closeness of 0.5 corresponds to about two steps.
   % TBD: labelling of constraint, transitivity and density as weighted or binary
+  Edge density, average constraint and global transitivity, the global
+  measures used in Section~\ref{ssec:reorganization}, are all computed on the
+  binary network, as now stated in the paragraph starting
+  ``\ref{start:binary.network}...'' (page~\pageref{par:binary.network}).
 \end{reply}
 
 \begin{point}
@@ -629,6 +652,20 @@ its minimum around 1615 and rising slightly after. Add direct evidence of holes 
 (effective size, brokerage roles in the Gould and Fernandez sense, or the share of open
 triads among high-degree families).
 \end{point}
+
+\begin{reply}
+  We thank the reviewer for this suggestion. We now measure the opening of
+  structural holes directly through the closure of triads: each triad that
+  fails to close leaves two families connected only through a third, that is,
+  a structural hole in the sense of Burt (1992). Since raw
+  transitivity depends on network density, closure is measured relative to
+  the transitivity expected in a random network of the same density. Its
+  evolution is shown in the new Figure whose caption starts ``Global
+  transitivity relative to edge density...'', and discussed in the paragraphs
+  starting ``\ref{start:closure.decline}...''
+  (page~\pageref{par:closure.decline}) and
+  ``\ref{start:structural.holes}...'' (page~\pageref{par:structural.holes}).
+\end{reply}
 
 \begin{point}
   \label{rev2:aspl}
