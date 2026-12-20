@@ -1563,7 +1563,7 @@ Interestingly, this transition occurs at approximately the same time as the patr
 
 \subsection{Network Reorganization}\label{ssec:reorganization}
 
-In all cases, and in order to prevent the number of marriages between two families from introducing  any kind of bias, we will apply all measures on the binary network, where families are either connected by marriage or not.
+\parstart{binary.network}{In all cases, and in order to prevent} the number of marriages between two families from introducing  any kind of bias, we will apply all measures on the binary network, where families are either connected by marriage or not.
 
 To investigate whether the changes observed in proximity and centrality reflect a broader reorganization of the marriage network, we examine three global network measures: edge density, average Burt's constraint, and global transitivity. Figure~\ref{fig:casenuove.constraint} reports the evolution of the last two (coral and dark blue, respectively). Together, these measures along with transitivity (which we will work on later) capture complementary aspects of network organization and provide a more global perspective on the structural changes observed in the proximity measures.
 
@@ -1584,7 +1584,9 @@ ggplot(transition_year, aes(x = year)) +
   theme_minimal() +
   labs(y = "Structural variable values")
 
-min_constraint_year <- transition_year[which(transition_year$average_constraint == min(transition_year$average_constraint)),]$year
+# min_constraint_year <- transition_year[which(transition_year$average_constraint == min(transition_year$average_constraint)),]$year
+# Binary constraint, as plotted above
+min_constraint_year <- transition_year[which(transition_year$average_constraint_binary == min(transition_year$average_constraint_binary)),]$year
 max_density_year <- transition_year[which(transition_year$edge_density == max(transition_year$edge_density)),]$year
 max_transitivity_year <- transition_year[which(transition_year$global_transitivity == max(transition_year$global_transitivity)),]$year
 # Computed here, not in casenuove.transitivity.density, so the text before that figure can use it
@@ -1606,11 +1608,11 @@ The second measure we consider is average Burt's constraint \citep{burt1992struc
 
 The behavior of the final measure, global transitivity, is more informative. It measures the tendency of marriages to form closed triangles and reaches its maximum around \Sexpr{max_transitivity_year}, well before edge density reaches its peak. Raw transitivity, however, also depends on density, which keeps rising until \Sexpr{max_density_year} largely because the number of families shrinks, so its peak cannot be read on its own.
 
-Closure is therefore better assessed relative to density. In a random network with the same number of families and ties, global transitivity would be approximately equal to edge density. This is why we are checking it in Figure~\ref{fig:casenuove.transitivity.density}, which reports the ratio between the two, that measures how much more closed the marriage network is than chance alone would produce.
+\parstart{closure.density}{Closure is therefore better assessed relative to density.} In a random network with the same number of families and ties, global transitivity would be approximately equal to edge density. This is why we are checking it in Figure~\ref{fig:casenuove.transitivity.density}, which reports the ratio between the two, that measures how much more closed the marriage network is than chance alone would produce.
 
-Throughout the period the marriage network is between \Sexpr{min_transitivity_ratio} and \Sexpr{max_transitivity_ratio} times more transitive than a random network of the same density, so closure remains a defining feature of the patriciate. Its excess over chance, however, falls from an average of \Sexpr{transitivity_ratio_before_1550} in the windows ending before 1550 to \Sexpr{transitivity_ratio_after_1550} afterwards, and keeps declining until about \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly, before recovering slightly; new marriage ties thus contribute progressively less to local closure from the mid-sixteenth century onward. The decline of raw transitivity after \Sexpr{max_transitivity_year} therefore understates the change: relative to density, closure had been weakening for several decades before that.
+\parstart{closure.decline}{Throughout the period the marriage network} is between \Sexpr{min_transitivity_ratio} and \Sexpr{max_transitivity_ratio} times more transitive than a random network of the same density, so closure remains a defining feature of the patriciate. Its excess over chance, however, falls from an average of \Sexpr{transitivity_ratio_before_1550} in the windows ending before 1550 to \Sexpr{transitivity_ratio_after_1550} afterwards, and keeps declining until about \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly, before recovering slightly; new marriage ties thus contribute progressively less to local closure from the mid-sixteenth century onward. The decline of raw transitivity after \Sexpr{max_transitivity_year} therefore understates the change: relative to density, closure had been weakening for several decades before that.
 
-Each triad that fails to close leaves two families connected only through a third, a structural hole in the sense of \citet{burt1992structural}; well before the end of the monopoly, the marriage network  offered growing room for brokerage between families, whose political relevance we examine in Section~\ref{ssec:brokerage}.
+\parstart{structural.holes}{Each triad that fails to close} leaves two families connected only through a third, a structural hole in the sense of \citet{burt1992structural}; well before the end of the monopoly, the marriage network  offered growing room for brokerage between families, whose political relevance we examine in Section~\ref{ssec:brokerage}.
 
 <<casenuove.transitivity.density, echo=F, fig.cap="Global transitivity relative to edge density (binary network). A value of 1 corresponds to the closure expected in a random network of the same size and density.", fig.height=3, fig.pos="h!tb">>=
 # R2 major 2: transitivity normalised by its random-graph expectation (edge density),
@@ -1621,7 +1623,7 @@ ggplot(transition_year, aes(x = year, y = ratio)) +
   labs(x = "Year", y = "Transitivity / edge density")
 @
 
-Overall, these measures suggest that the reorganization of the marriage network was gradual rather than abrupt, although its sharpest step, the drop in closure relative to density around \Sexpr{steepest_ratio_drop_year}, coincides with the reversal in the relative position of the two factions. Both average constraint and closure (transitivity) relative to density reach their minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly. The decline in closure suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
+Overall, these measures suggest that the reorganization of the marriage network was gradual rather than abrupt, although the fall in closure relative to density in the windows ending after 1550 coincides with the reversal in the relative position of the two factions. Both average constraint and closure (transitivity) relative to density reach their minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly. The decline in closure suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
 
 % Previous caption: fig.cap="Evolution of assortativity coefficients by factional affiliation."
 <<casenuove.assortativity, echo=F, message=F, fig.cap="Evolution of intra-faction assortativity coefficients and the \\emph{longhi}--\\emph{grandi curti} preference index.",  fig.pos="h!tb", fig.height=4>>=
