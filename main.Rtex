@@ -1616,27 +1616,26 @@ ggplot(transition_year, aes(x = year, y = ratio)) +
   labs(x = "Year", y = "Transitivity / edge density")
 @
 
-% SUGGESTED REPLACEMENT for the first two sentences of the paragraph below:
-% Overall, these results suggest that the reorganization of the marriage network was gradual rather than abrupt, although the fall in closure relative to density in the windows ending after 1550 coincides with the reversal in the relative position of the two factions. Closure relative to density reaches its minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly.
-Overall, these measures suggest that the reorganization of the marriage network was gradual rather than abrupt, although the fall in closure relative to density in the windows ending after 1550 coincides with the reversal in the relative position of the two factions. Both average constraint and closure (transitivity) relative to density reach their minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly. The decline in closure suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
+Overall, these results suggest that the reorganization of the marriage network was gradual rather than abrupt, although the fall in closure relative to density in the windows ending after 1550 coincides with the reversal in the relative position of the two factions. Closure relative to density reaches its minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly. The decline in closure suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
 
-<<casenuove.assortativity, echo=F, message=F, fig.cap="Evolution of intra-faction assortativity coefficients and the \\emph{longhi}--\\emph{grandi curti} preference index.",  fig.pos="h!tb", fig.height=4>>=
-ggplot( core_periphery_timeline, aes(x = year)) +
-  geom_line(aes(y = assortativity_congiurati, color = "Grandi Curti")) +
-  geom_line(aes(y = assortativity_longhi, color = "Longhi")) +
-  # geom_line(aes(y = assortativity_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +  # three-category assortativity, see R2 minor 4
-  # geom_line(aes(y = preference_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +
-  geom_line(aes(y = preference_longhi_congiurati, color = "Longhi-Grandi Curti preference")) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
-  labs(x = "Year",
-       y = "Coefficient") +
-  # labs(x = "Year",
-  #      y = "Assortativity") +
-  # scale_color_manual(name=NULL,
-  #                    values = c("Grandi Curti" = "red", "Longhi" = "gold", "Inter Longhi - Grandi Curti" ="goldenrod")) +
-  scale_color_manual(name=NULL,
-                     values = c("Grandi Curti" = "red", "Longhi" = "gold", "Longhi-Grandi Curti preference" ="goldenrod")) +
-  theme_minimal()
+<<casenuove.assortativity, echo=F, message=F>>=
+# Plot dropped, replaced by casenuove.assortativity.merged; computations kept
+# ggplot( core_periphery_timeline, aes(x = year)) +
+#   geom_line(aes(y = assortativity_congiurati, color = "Grandi Curti")) +
+#   geom_line(aes(y = assortativity_longhi, color = "Longhi")) +
+#   # geom_line(aes(y = assortativity_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +  # three-category assortativity, see R2 minor 4
+#   # geom_line(aes(y = preference_longhi_congiurati, color = "Inter Longhi - Grandi Curti")) +
+#   geom_line(aes(y = preference_longhi_congiurati, color = "Longhi-Grandi Curti preference")) +
+#   geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+#   labs(x = "Year",
+#        y = "Coefficient") +
+#   # labs(x = "Year",
+#   #      y = "Assortativity") +
+#   # scale_color_manual(name=NULL,
+#   #                    values = c("Grandi Curti" = "red", "Longhi" = "gold", "Inter Longhi - Grandi Curti" ="goldenrod")) +
+#   scale_color_manual(name=NULL,
+#                      values = c("Grandi Curti" = "red", "Longhi" = "gold", "Longhi-Grandi Curti preference" ="goldenrod")) +
+#   theme_minimal()
 
 # First window from which the longhi--grandi curti preference stays negative until the end
 preference_negative_from <- with(core_periphery_timeline[order(core_periphery_timeline$year), ],
@@ -1714,23 +1713,14 @@ cor_pre <- cor.test(pre_period$assortativity_congiurati, pre_period$assortativit
 
 @
 
-To examine how marriage ties connected patrician families within and across factional lines, Figure~\ref{fig:casenuove.assortativity} reports two kinds of measures: intra-faction assortativity coefficients \citep{newman2003mixing} for the \emph{grandi curti} (red) and the \emph{longhi} (gold), and a \emph{longhi}–\emph{grandi curti} preference index.  The intra-faction coefficients measure assortativity by faction, ie., they indicate indicate whether marriage ties were more likely to remain within the factional groupings than to cross between them. For each coefficient, the patriciate is divided into members of the faction under consideration and all other families. Positive values indicate a greater share of ties between families in the same category than expected under random mixing given the categories’ degree totals; negative values indicate a smaller share.
-Assortativity, however, do not tell us whether, when marrying outside their faction, the \emph{longhi} favored the \emph{grandi curti} over other patrician families. For this we define a \emph{longhi}--\emph{grandi curti} preference index (orange),
+\parstart{assortativity.definition}{To examine how marriage ties} connected patrician families within and across factional lines, Figure~\ref{fig:casenuove.assortativity.merged} reports two kinds of measures: intra-faction assortativity coefficients \citep{newman2003mixing} for the \emph{grandi curti} (red) and the \emph{longhi} (gold), and a \emph{longhi}–\emph{grandi curti} preference index. The intra-faction coefficients indicate whether marriage ties were more likely to remain within a faction than to cross its boundaries. For each coefficient, the patriciate is divided into members of the faction under consideration and all other families; the higher the value, the greater the share of ties between families in the same category.
+Assortativity, however, does not tell us whether, when marrying outside their faction, the \emph{longhi} favored the \emph{grandi curti} over other patrician families. For this we define a \emph{longhi}--\emph{grandi curti} preference index (orange),
 \[
 \text{preference} = \frac{\text{ties}(\text{longhi}, \text{grandi curti})}{\text{ties}(\text{longhi}, \text{non-longhi})} - \frac{\sum_{\text{family} \in \text{grandi curti}} \text{degree}(\text{family})}{\sum_{\text{family} \notin \text{longhi}} \text{degree}(\text{family})},
 \]
-where $\text{ties}(\text{longhi}, \text{grandi curti})$ is the number of pairs of intermarried \emph{longhi} and \emph{grandi curti} families, $\text{ties}(\text{longhi}, \text{non-longhi})$ the number of pairs of intermarried \emph{longhi} and families outside the faction, and $\text{degree}(\text{family})$  the number of distinct families to which a family is linked by marriage. The first term is the observed share of the \emph{longhi}'s extra-faction ties that go to the \emph{grandi curti}; the second is the  expected share if ties to families outside the \emph{longhi} are assigned in proportion to those families’ degrees, as in a configuration-model benchmark.  A zero preference index means that the observed share matches the degree-based benchmark, indicating no preference for or against the \emph{grandi curti} relative to that benchmark. A positive value indicates that a larger-than-expected share of the \emph{longhi}’s extra-faction ties went to the \emph{grandi curti}; a negative value indicates a smaller-than-expected share.
+where $\text{ties}(\text{longhi}, \text{grandi curti})$ is the number of pairs of intermarried \emph{longhi} and \emph{grandi curti} families, $\text{ties}(\text{longhi}, \text{non-longhi})$ the number of pairs of intermarried \emph{longhi} and families outside the faction, and $\text{degree}(\text{family})$  the number of distinct families to which a family is linked by marriage. The first term is the observed share of the \emph{longhi}'s extra-faction ties that go to the \emph{grandi curti}; the second is the  expected share if ties to families outside the \emph{longhi} are assigned in proportion to those families’ degrees, as in a configuration-model benchmark. The higher the index, the larger the share of the \emph{longhi}'s extra-faction ties that went to the \emph{grandi curti}.
 
-% Old text: To address this question, Figure~\ref{fig:casenuove.assortativity} reports the assortativity coefficients  \citep{newman2003mixing} with respect to factional affiliation. The intra-faction assortativity coefficients measure the tendency of the \emph{grandi curti} (red) and the \emph{longhi} (gold), respectively, to contract marriages within their own faction rather than with the rest of the patriciate. The \emph{longhi}--\emph{grandi curti}  coefficient (orange) measures whether, when marrying outside their own faction, the \emph{longhi} preferentially married members of the \emph{grandi curti} rather than other patrician families. For the intra-faction coefficients, positive values indicate a preference for marriages within the same faction, whereas for the \emph{longhi}--\emph{grandi curti} coefficient they indicate a preference for marriages between the two factions; negative values indicate the opposite tendency.
-
-The figure shows distinct trajectories for the two intra-faction assortativity coefficients and the preference index. At the beginning of the period, the \emph{longhi} coefficient is clearly positive, whereas the \emph{grandi curti} coefficient is close to zero or slightly negative; the preference index is also positive. During the first half of the sixteenth century, the two coefficients diverge: the \emph{grandi curti} coefficient rises overall, reaching a peak around 1560, while the \emph{longhi} coefficient declines, despite some fluctuations. Over the same period, the preference index falls from positive to negative values.
-
-% NOTE (null models): the two suggestions below read zero as "no preference". The rewiring bands show that the reference value is negative, and that after the mid-sixteenth century the preference index is mostly within the band; they are superseded by the suggestions for "This visual impression..." and "These trends suggest..." below Figure~\ref{fig:casenuove.assortativity.null}.
-% SUGGESTED REPLACEMENT for the last sentence of the paragraph below ("The inter-faction coefficient follows..."):
-% The preference index of the \emph{longhi} for the \emph{grandi curti} is slightly positive at the beginning of the period and becomes negative from the window ending in \Sexpr{preference_negative_from} onward, where it remains until the end of the period.
-% SUGGESTED REPLACEMENT for the last sentence of the paragraph after it ("At the same time, the continued decline of the inter-faction coefficient..."):
-% At the same time, the \emph{longhi} married into the \emph{grandi curti} less often than the number of ties of these families would imply: their extra-faction marriages were increasingly directed toward the wider patriciate rather than toward the ruling faction.
-<<casenuove.assortativity.null, echo=F, message=F, warning=F, cache=T, fig.cap=paste0("Intra-faction assortativity coefficients and \\emph{longhi}--\\emph{grandi curti} preference index (solid lines, as in Figure~\\ref{fig:casenuove.assortativity}), compared with ", ASSORTATIVITY_REWIRING_REPLICATES, " degree-preserving rewirings of each network (dashed line: mean; shaded band: 95\\% interval). Grey line: zero."), fig.pos="h!tb", fig.height=6>>=
+<<casenuove.assortativity.null, echo=F, message=F, warning=F, cache=T>>=
 # Null models for the series in Figure casenuove.assortativity (R2 major 2(b) and 3(c)).
 # 1. Levels: degree-preserving rewiring of the binary simplified graph of each window, as in
 #    modularity_vs_null, so that each value is read against what the families' degrees imply.
@@ -1884,29 +1874,66 @@ assortativity_reversal_splits <- function(series_name) range(assortativity_rever
 # Figure: the series of casenuove.assortativity, one per panel, with the rewiring bands (R2 major 3(c))
 assortativity_null_bands$series_label <- factor(mixing_series_labels[assortativity_null_bands$series],
                                                 levels = mixing_series_labels)
-ggplot(assortativity_null_bands, aes(x = year)) +
-  geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "grey80", alpha = 0.6) +
-  geom_line(aes(y = null_mean), linetype = "dashed", color = "grey40") +
-  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.3) +
-  geom_line(aes(y = observed, color = series_label), linewidth = 0.8) +
-  facet_wrap(~ series_label, ncol = 1, scales = "free_y") +
-  scale_color_manual(values = setNames(c("red", "gold", "goldenrod"), mixing_series_labels), guide = "none") +
-  labs(x = "Year", y = "Coefficient") +
-  theme_minimal()
+# Plot dropped, replaced by casenuove.assortativity.merged; computations kept
+# ggplot(assortativity_null_bands, aes(x = year)) +
+#   geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "grey80", alpha = 0.6) +
+#   geom_line(aes(y = null_mean), linetype = "dashed", color = "grey40") +
+#   geom_hline(yintercept = 0, color = "grey60", linewidth = 0.3) +
+#   geom_line(aes(y = observed, color = series_label), linewidth = 0.8) +
+#   facet_wrap(~ series_label, ncol = 1, scales = "free_y") +
+#   scale_color_manual(values = setNames(c("red", "gold", "goldenrod"), mixing_series_labels), guide = "none") +
+#   labs(x = "Year", y = "Coefficient") +
+#   theme_minimal()
 @
 
-% R2 major 2(b) (levels read against what the families' degrees imply), 3(c) (null bands on the
-% assortativity figure) and 3 (no p-values from correlations between overlapping windows).
-% Original text of the submitted version, replaced by the three paragraphs below:
-% This visual impression is reflected in the correlation between the two assortativity series, which changes from \Sexpr{round(cor_pre$estimate,2)} before \Sexpr{longest_start} to \Sexpr{round(cor_within$estimate,2)} thereafter (both statistically significant), indicating that the two factions changed from following opposite assortativity trends to evolving in the same direction. The inter-faction coefficient follows a similar downward trajectory to that of the \emph{longhi}.
-% These trends suggest that, during the first half of the sixteenth century, the \emph{grandi curti} developed a slight preference for marriages within their own political group, whereas the \emph{longhi} changed a weak endogamous preference to the opposite. After the mid-sixteenth century, the assortativity of the \emph{longhi} falls below zero, indicating that marriages outside the faction became increasingly common. At the same time, the continued decline of the inter-faction coefficient suggests that these extra-faction marriages were progressively less concentrated on the \emph{grandi curti} alone and increasingly involved the wider patriciate.
-% This pattern is consistent with the convergence observed in the proximity measures discussed above. As marriages increasingly crossed traditional factional boundaries, the structural distinction between the two political groups became progressively less pronounced, contributing to the convergence in average path lengths and closeness centrality.
+% Replaces the figures of casenuove.assortativity and casenuove.assortativity.null, whose plots are commented out.
+<<casenuove.assortativity.merged, echo=F, message=F, fig.cap=paste0("Intra-faction assortativity coefficients of the \\emph{grandi curti} and the \\emph{longhi} (top) and \\emph{longhi}--\\emph{grandi curti} preference index (bottom). Solid lines: observed values; dashed lines and shaded bands: mean and 95\\% interval of ", ASSORTATIVITY_REWIRING_REPLICATES, " degree-preserving rewirings of each network. Grey line: zero."), fig.pos="h!tb", fig.height=5.5>>=
+# Merges casenuove.assortativity and casenuove.assortativity.null: both factions on the same axes,
+# so that their crossover is visible, with the rewiring bands (R2 major 3(c)). Only a chart: reuses
+# assortativity_null_bands, computed in casenuove.assortativity.null; nothing is run again.
+assortativity_merged_bands <- assortativity_null_bands %>%
+  mutate(panel = factor(ifelse(series == "preference", "Longhi-Grandi Curti preference", "Intra-faction assortativity"),
+                        levels = c("Intra-faction assortativity", "Longhi-Grandi Curti preference")),
+         curve = factor(c(grandi_curti = "Grandi Curti", longhi = "Longhi",
+                          preference = "Longhi-Grandi Curti preference")[series],
+                        levels = c("Grandi Curti", "Longhi", "Longhi-Grandi Curti preference")))
+# For the text: assortativity of each faction in excess of its own rewiring mean, and gap between factions
+grandi_curti_bands <- assortativity_null_bands[assortativity_null_bands$series == "grandi_curti", ]
+longhi_bands <- assortativity_null_bands[assortativity_null_bands$series == "longhi", ]
+stopifnot(identical(grandi_curti_bands$year, longhi_bands$year))
+assortativity_observed_gap <- grandi_curti_bands$observed - longhi_bands$observed
+assortativity_excess_gap <- assortativity_observed_gap - (grandi_curti_bands$null_mean - longhi_bands$null_mean)
+# First window from which the observed grandi curti coefficient stays above that of the longhi
+assortativity_crossover_year <- longhi_bands$year[which(rev(cumprod(rev(assortativity_observed_gap > 0))) == 1)[1]]
+windows_before_split <- longhi_bands$year < max_intra_curti_assortativity
+excess_gap_before <- mean(abs(assortativity_excess_gap[windows_before_split]))
+excess_gap_after <- max(abs(assortativity_excess_gap[!windows_before_split]))
 
-Zero is not, however, the reference value for these measures: the faction families have many more partners than most other families, and in a network without repeated ties, such as ours, such families cannot all be linked to each other, so random marriages yield negative values. Against \Sexpr{ASSORTATIVITY_REWIRING_REPLICATES} rewirings of each network that keep the number of partner families of every family (Figure~\ref{fig:casenuove.assortativity.null}), the \emph{longhi} married within their faction more often than expected in \Sexpr{windows_above_band("longhi")} of the \Sexpr{assortativity_n_windows} windows, and the \emph{grandi curti} in \Sexpr{windows_above_band("grandi_curti")}, all between \Sexpr{min(years_above_band("grandi_curti"))} and \Sexpr{max(years_above_band("grandi_curti"))}.
+assortativity_merged_colors <- c("Grandi Curti" = "red", "Longhi" = "gold",
+                                 "Longhi-Grandi Curti preference" = "goldenrod")
 
-What changes around the middle of the sixteenth century is the behavior of the \emph{longhi}. In the windows ending in \Sexpr{max_intra_curti_assortativity} or later, their coefficient is on average \Sexpr{round(abs(assortativity_reversal("longhi")$observed), 3)} lower than in the earlier ones, \Sexpr{round(abs(assortativity_reversal("longhi")$z), 2)} standard deviations below the change obtained under random reassignment of faction labels, as for path lengths and closeness (one-sided $p \Sexpr{format_p(assortativity_reversal("longhi")$p_lower)}$, and below \Sexpr{sprintf("%.2f", ceiling(assortativity_reversal_p_range("longhi")[2] * 100) / 100)} for every split year between \Sexpr{assortativity_reversal_splits("longhi")[1]} and \Sexpr{assortativity_reversal_splits("longhi")[2]}). The two factions moved in opposite directions: the difference between their coefficients rises significantly (one-sided $p \Sexpr{format_p(assortativity_reversal("difference")$p_upper)}$), although the rise of the \emph{grandi curti} on its own is not robust to the choice of split year, and the decline of the preference index is not significant.
+ggplot(assortativity_merged_bands, aes(x = year, color = curve, fill = curve)) +
+  geom_ribbon(aes(ymin = null_low, ymax = null_high), alpha = 0.2, color = NA) +
+  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.3) +
+  geom_line(aes(y = null_mean), linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = observed), linewidth = 0.9) +
+  facet_wrap(~ panel, ncol = 1, scales = "free_y") +
+  scale_color_manual(name = NULL, values = assortativity_merged_colors) +
+  scale_fill_manual(name = NULL, values = assortativity_merged_colors) +
+  labs(x = "Year", y = "Coefficient") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+@
 
-Around the middle of the sixteenth century, therefore, the faction excluded from the dogeship opened its marriages to the rest of the patriciate, while the \emph{grandi curti} did not. This happened at the same time as the \emph{grandi curti} lost their advantage in closeness (crossover in \Sexpr{closeness_crossover_year}) and in path lengths to the rest of the patriciate (crossover in \Sexpr{extra_aspl_crossover_year}). As the line between the two factions blurred, the collective position on which the advantage of the \emph{grandi curti} rested lost its distinctiveness. This does not mean that the \emph{longhi} took their place: as we will discuss in Section~\ref{ssec:brokerage}, structural advantage shifted from factions as collective actors to individual families in brokerage positions. %, drawn from both factions.
+\parstart{assortativity.reference}{Zero is not, however, the reference value} for these measures: the faction families have many more partners than most other families, and in a network without repeated ties, such as ours, such families cannot all be linked to each other, so random marriages yield negative values. Against \Sexpr{ASSORTATIVITY_REWIRING_REPLICATES} rewirings of each network that keep the number of partner families of every family (Figure~\ref{fig:casenuove.assortativity.merged}), the \emph{longhi} married within their faction more often than expected in \Sexpr{windows_above_band("longhi")} of the \Sexpr{assortativity_n_windows} windows, and the \emph{grandi curti} in \Sexpr{windows_above_band("grandi_curti")}, all between \Sexpr{min(years_above_band("grandi_curti"))} and \Sexpr{max(years_above_band("grandi_curti"))}.
+
+The two factions start from very different positions. In the windows ending before \Sexpr{max_intra_curti_assortativity}, the coefficient of the \emph{longhi} exceeds its random expectation by \Sexpr{sprintf("%.3f", excess_gap_before)} more, on average, than that of the \emph{grandi curti}; from then on, the difference between the two factions, measured in this way, never goes beyond \Sexpr{sprintf("%.3f", excess_gap_after)} in either direction. The observed coefficients cross around \Sexpr{assortativity_crossover_year} but, since their expected values differ, this crossing is the visible sign of a convergence between the two factions, rather than evidence that the \emph{grandi curti} became the more endogamous of the two. The preference index lies above its band until the window ending in \Sexpr{preference_above_band_until}.
+
+\parstart{assortativity.change}{What changes around the middle} of the sixteenth century is the behavior of the \emph{longhi}. In the windows ending in \Sexpr{max_intra_curti_assortativity} or later, their coefficient is on average \Sexpr{round(abs(assortativity_reversal("longhi")$observed), 3)} lower than in the earlier ones, \Sexpr{round(abs(assortativity_reversal("longhi")$z), 2)} standard deviations below the change obtained under random reassignment of faction labels, as for path lengths and closeness (one-sided $p \Sexpr{format_p(assortativity_reversal("longhi")$p_lower)}$, and below \Sexpr{sprintf("%.2f", ceiling(assortativity_reversal_p_range("longhi")[2] * 100) / 100)} for every split year between \Sexpr{assortativity_reversal_splits("longhi")[1]} and \Sexpr{assortativity_reversal_splits("longhi")[2]}). The two factions moved in opposite directions: the difference between their coefficients rises significantly (one-sided $p \Sexpr{format_p(assortativity_reversal("difference")$p_upper)}$), although the rise of the \emph{grandi curti} on its own is not robust to the choice of split year, and the decline of the preference index is not significant.
+
+\parstart{assortativity.meaning}{Around the middle of the sixteenth century,} therefore, the two factions converged in their tendency to marry within themselves, mainly because the \emph{longhi}, the faction excluded from the dogeship, opened its marriages to the rest of the patriciate, although they still married within the faction more often than expected in most windows.
+This happened at the same time as the \emph{grandi curti} lost their advantage in closeness (crossover in \Sexpr{closeness_crossover_year}) and in path lengths to the rest of the patriciate (crossover in \Sexpr{extra_aspl_crossover_year}). As the line between the two factions blurred, the collective position on which the advantage of the \emph{grandi curti} rested lost its distinctiveness. This does not mean that the \emph{longhi} took their place: as we will discuss in Section~\ref{ssec:brokerage}, structural advantage shifted from factions as collective actors to individual families in brokerage positions. %, drawn from both factions.
+
 % INSTRUCTIONS FOR CLAUDE (pending analysis, not requested by the reviewers; may be needed later):
 % check whether the rising modularity after \Sexpr{modularity_shift_year} favors high-brokerage positions,
 % and whether those brokers are "drawn from both factions" (commented out above because it is not proved).
@@ -2102,22 +2129,18 @@ This interpretation is borne out by the succession of doges following Leonardo D
 
 This study examined the evolution of the Venetian patrician marriage network over the two centuries of the \emph{curti} monopoly of the dogeship and the years immediately following its end. The objective of this study was to investigate the network characteristics associated with this prolonged monopoly and the structural changes accompanying its eventual disappearance, as captured by our two research questions. One might expect the end of the \emph{curti} monopoly to coincide with the emergence of a new and clearly distinct network configuration. Our results instead point to a more gradual process, in which the structural characteristics associated with the monopoly progressively weakened as the marriage network reorganized. This is consistent with the way marriage networks evolve. Because marriages depend not only on strategic choices but also on demographic opportunities, including the contemporaneous availability of suitable spouses across the patriciate, structural changes should not be expected to coincide precisely with political events. The end of the \emph{curti} monopoly in 1612 therefore marks only one stage in a broader reorganization of the marriage network that began earlier and continued well beyond that date.
 
-% SUGGESTED REPLACEMENT for the second sentence of the paragraph below ("The number of participating families..."):
-% The number of participating families gradually declined, closure relative to density weakened, and the two principal factions became progressively less distinct as marriages increasingly connected them.
-Beginning in the mid-sixteenth century, several structural indicators point to a prolonged reorganization of the marriage network. The number of participating families gradually declined, edge density also changed, and the two principal factions became progressively less distinct as marriages increasingly connected them. Yet, the political monopoly of the \emph{curti} persisted throughout the transition.
+Beginning in the mid-sixteenth century, several structural indicators point to a prolonged reorganization of the marriage network. The number of participating families gradually declined, closure relative to density weakened, and the two principal factions became progressively less distinct as marriages increasingly connected them. Yet, the political monopoly of the \emph{curti} persisted throughout the transition.
 
 \parstart{ten}{This reorganization unfolded against} a backdrop of institutional change. The 1582–83 reform of the Council of Ten and its \emph{Zonta} curtailed their powers and shifted important diplomatic and financial functions to the College and Senate. Historians differ over the reform’s political significance: \citet{cozzi1958doge, bouwsma1968venice} associate it with the emergence of a new political cleavage within the nobility, between the \emph{giovani} and the \emph{vecchi}, while \citet[p.~36]{burke1974} describes the conflict partly as one between greater and lesser nobility. The reform clearly marked a major institutional discontinuity, but whether it also produced a substantive redistribution of political power among patrician families or factions remains contested.
 \citet{lowry1971reform} acknowledges the institutional shift but questions whether it changed who effectively exercised power; \citet{fassina2007factiousness} finds broad support among the patriciate for limiting the Ten, rather than a victory by a coherent \emph{giovani} faction %Lowry  pp. 298, 305–6), Fassina pp. 113–17).
 Because historians have not identified stable, agreed lists of families belonging to the \emph{giovani} and the \emph{vecchi}, and the meaning of these labels changed over time, we cannot test at the network level whether the reform redistributed power between them. We therefore treat it as institutional context, without assuming that it caused the network reorganization. As the network became less cohesive, maintaining the traditional political equilibrium may have depended increasingly on bridging otherwise weakly connected parts of the marriage network. The growing prominence of high-betweenness families after the end of the monopoly suggests that brokerage became more important in forming successful electoral coalitions. This pattern is already visible in the election of Leonardo Donato, the first doge from a high-betweenness family, in 1606, six years before the formal end of the \emph{curti} monopoly. His election suggests that the network reorganization was reflected in dogal elections before 1612, which marks one stage in a broader process rather than a discrete turning point.
 
 Our findings answer the two research questions that motivated this study.
-First, the results show that the \emph{grandi curti} prolonged political dominance was associated with a measurable structural advantage within the marriage network. Multiple measures of network proximity consistently indicate that, until the second half of the sixteenth century, these families occupied more favorable positions within the marriage network than the \emph{longhi}. This advantage is particularly evident in closeness centrality, which captures each family's overall position within the network. During the same period, the increasing intra-faction assortativity of the \emph{grandi curti} suggests that marriages were progressively concentrated within the faction. Although this pattern does not by itself demonstrate a deliberate political strategy, it is consistent with the interpretation that marriage alliances contributed to reinforcing cohesion within the ruling coalition.
+First, the results show that the \emph{grandi curti} prolonged political dominance was associated with a measurable structural advantage within the marriage network. Multiple measures of network proximity consistently indicate that, until the second half of the sixteenth century, these families occupied more favorable positions within the marriage network than the \emph{longhi}. This advantage is particularly evident in closeness centrality, which captures each family's overall position within the network. The \emph{grandi curti} also married within their faction more often than their number of marriage partners would imply in most windows ending between \Sexpr{min(years_above_band("grandi_curti"))} and \Sexpr{max(years_above_band("grandi_curti"))}, although the \emph{longhi} did so as well. Although this pattern does not by itself demonstrate a deliberate political strategy, it is consistent with the interpretation that marriage alliances contributed to reinforcing cohesion within the ruling coalition.
 
-Second, the evidence shows that the decline and eventual end of the monopoly were accompanied by a prolonged structural reorganization of the marriage network rather than by an abrupt transformation. The convergence observed in average path lengths, closeness centrality, and the global structural measures, as well as  the correlation in assortativity,  indicate that the distinction between the two principal factions progressively weakened during the late sixteenth and early seventeenth centuries. Importantly, these measures evolved on different timescales, reinforcing the conclusion that the reorganization was gradual rather than concentrated around a single turning point. 
+Second, the evidence shows that the decline and eventual end of the monopoly were accompanied by a prolonged structural reorganization of the marriage network rather than by an abrupt transformation. The convergence observed in average path lengths, closeness centrality, and the tendency of each faction to marry within itself, together with the decline in closure relative to density, indicates that the distinction between the two principal factions progressively weakened from the mid-sixteenth century onward. Importantly, these measures evolved on different timescales, reinforcing the conclusion that the reorganization was gradual rather than concentrated around a single turning point. 
 
-% SUGGESTED REPLACEMENT for the last two sentences of the paragraph below ("As a result, the structure of the network evolved..."):
-% As a result, the structure of the network evolved, as reflected in the observed decline of closure relative to density. Importantly, this process began well before the end of the \emph{curti} monopoly.
-The reorganization was not driven exclusively by political dynamics. From the second half of the sixteenth century onward, patrician families increasingly adopted the practice of marrying only one child in order to preserve family wealth. Reflected in our data by the decline in the number of marriages from the \Sexpr{max_marriages_extra_longhi} time slice onward, this demographic shift progressively reduced opportunities for forming marriage alliances. As a result, the structure of the network evolved, as reflected in the observed changes in network density. Importantly, this process began while edge density was still increasing, before it reached its peak and started to decline.
+The reorganization was not driven exclusively by political dynamics. From the second half of the sixteenth century onward, patrician families increasingly adopted the practice of marrying only one child in order to preserve family wealth. Reflected in our data by the decline in the number of marriages from the \Sexpr{max_marriages_extra_longhi} time slice onward, this demographic shift progressively reduced opportunities for forming marriage alliances. As a result, the structure of the network evolved, as reflected in the observed decline of closure relative to density. Importantly, this process began well before the end of the \emph{curti} monopoly.
 
 As the marriage network became less cohesive, brokerage positions appear to have acquired increasing structural importance, providing a possible explanation for the growing prominence of high-betweenness families during the final stages of the transition.
 This interpretation is also consistent with the changing profile of the elected doges. During the period of the monopoly, doges rarely came from families occupying some of the highest brokerage positions. Following the end of the monopoly, by contrast, they increasingly did so, suggesting that brokerage became progressively more closely associated with political success.
