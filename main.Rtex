@@ -1565,24 +1565,22 @@ Interestingly, this transition occurs at approximately the same time as the patr
 
 \parstart{binary.network}{In all cases, and in order to prevent} the number of marriages between two families from introducing  any kind of bias, we will apply all measures on the binary network, where families are either connected by marriage or not.
 
-To investigate whether the changes observed in proximity and centrality reflect a broader reorganization of the marriage network, we examine three global network measures: edge density, average Burt's constraint, and global transitivity. Figure~\ref{fig:casenuove.constraint} reports the evolution of the last two (coral and dark blue, respectively). Together, these measures along with transitivity (which we will work on later) capture complementary aspects of network organization and provide a more global perspective on the structural changes observed in the proximity measures.
-
-% Previous caption: fig.cap="Temporal evolution of three global network structural metrics: global transitivity, average constraint, and edge density."
-<<casenuove.constraint, echo=F, fig.cap="Temporal evolution of two global network structural metrics: global transitivity and average constraint.", fig.height=3, fig.pos="h!tb">>=
+<<casenuove.constraint, echo=F>>=
 
 # R2 major 2: raw edge density depends on network size; it is now shown only as the
 # baseline of transitivity, in casenuove.transitivity.density below
-ggplot(transition_year, aes(x = year)) +
-  geom_line(aes(y = global_transitivity, color = "Global transitivity")) +
-  geom_line(aes(y = average_constraint_binary, color = "Average constraint")) +
-  scale_color_manual(
-    name = NULL,
-    values = c("Global transitivity" = "darkblue",
-             "Average constraint" = "coral"),
-    limits = c("Global transitivity", "Average constraint")
-  ) +
-  theme_minimal() +
-  labs(y = "Structural variable values")
+# Figure dropped; computations below kept, since the text and later chunks use them
+# ggplot(transition_year, aes(x = year)) +
+#   geom_line(aes(y = global_transitivity, color = "Global transitivity")) +
+#   geom_line(aes(y = average_constraint_binary, color = "Average constraint")) +
+#   scale_color_manual(
+#     name = NULL,
+#     values = c("Global transitivity" = "darkblue",
+#              "Average constraint" = "coral"),
+#     limits = c("Global transitivity", "Average constraint")
+#   ) +
+#   theme_minimal() +
+#   labs(y = "Structural variable values")
 
 # min_constraint_year <- transition_year[which(transition_year$average_constraint == min(transition_year$average_constraint)),]$year
 # Binary constraint, as plotted above
@@ -1602,19 +1600,14 @@ min_transitivity_ratio <- round(min(transition_year_sorted$ratio), 1)
 max_transitivity_ratio <- round(max(transition_year_sorted$ratio), 1)
 @
 
-Edge density, defined as the ratio between observed and possible marriage ties, increases gradually until approximately \Sexpr{max_density_year}, after which it begins to decline. Because it depends jointly on the number of marriage ties and on the number of families, and the latter falls from the late sixteenth century onward, we do not interpret it on its own, but use it as the baseline against which closure is assessed below.
+\parstart{closure.density}{But do these changes reflect} a broader reorganization of the marriage network? We will need to examine its closure, measured by global transitivity: the share of connected triads of families that form closed triangles. Transitivity rises until about \Sexpr{max_transitivity_year}, but so does edge density, the ratio between observed and possible marriage ties, and at a faster pace; closure is therefore better assessed relative to density. In a random network with the same number of families and ties, global transitivity would be approximately equal to edge density. Figure~\ref{fig:casenuove.transitivity.density} reports the ratio between the two, which measures how much more closed the marriage network is than chance alone would produce.
 
-The second measure we consider is average Burt's constraint \citep{burt1992structural}, which is computed from the density of each family's ego network and measures the extent to which a family's marriage ties are concentrated within a tightly interconnected local neighborhood rather than connecting otherwise separate parts of the network. In Burt's terminology, low constraint is associated with brokerage across structural holes. As shown in the figure, average constraint declines throughout most of the period, reaching its minimum around \Sexpr{min_constraint_year}, before increasing slightly during the last years of the study period. At least part of its decline is likely to reflect the gradual disappearance of peripheral families with only one or very few marriage ties, whose constraint is necessarily high.
 
-The behavior of the final measure, global transitivity, is more informative. It measures the tendency of marriages to form closed triangles and reaches its maximum around \Sexpr{max_transitivity_year}, well before edge density reaches its peak. Raw transitivity, however, also depends on density, which keeps rising until \Sexpr{max_density_year} largely because the number of families shrinks, so its peak cannot be read on its own.
-
-\parstart{closure.density}{Closure is therefore better assessed relative to density.} In a random network with the same number of families and ties, global transitivity would be approximately equal to edge density. This is why we are checking it in Figure~\ref{fig:casenuove.transitivity.density}, which reports the ratio between the two, that measures how much more closed the marriage network is than chance alone would produce.
-
-\parstart{closure.decline}{Throughout the period the marriage network} is between \Sexpr{min_transitivity_ratio} and \Sexpr{max_transitivity_ratio} times more transitive than a random network of the same density, so closure remains a defining feature of the patriciate. Its excess over chance, however, falls from an average of \Sexpr{transitivity_ratio_before_1550} in the windows ending before 1550 to \Sexpr{transitivity_ratio_after_1550} afterwards, and keeps declining until about \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly, before recovering slightly; new marriage ties thus contribute progressively less to local closure from the mid-sixteenth century onward. The decline of raw transitivity after \Sexpr{max_transitivity_year} therefore understates the change: relative to density, closure had been weakening for several decades before that.
+\parstart{closure.decline}{Throughout the period the marriage network} is between \Sexpr{min_transitivity_ratio} and \Sexpr{max_transitivity_ratio} times more transitive than a random network of the same density, so closure remains a defining feature of the patriciate. Its excess over chance, however, falls from an average of \Sexpr{transitivity_ratio_before_1550} in the windows ending before 1550 to \Sexpr{transitivity_ratio_after_1550} afterwards, and keeps declining until about \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly, before recovering slightly; new marriage ties thus contribute progressively less to local closure from the mid-sixteenth century onward. Relative to density, closure had thus been weakening for several decades before raw transitivity itself began to decline.
 
 \parstart{structural.holes}{Each triad that fails to close} leaves two families connected only through a third, a structural hole in the sense of \citet{burt1992structural}; well before the end of the monopoly, the marriage network  offered growing room for brokerage between families, whose political relevance we examine in Section~\ref{ssec:brokerage}.
 
-<<casenuove.transitivity.density, echo=F, fig.cap="Global transitivity relative to edge density (binary network). A value of 1 corresponds to the closure expected in a random network of the same size and density.", fig.height=3, fig.pos="h!tb">>=
+<<casenuove.transitivity.density, echo=F, fig.cap="Global transitivity relative to edge density (binary network), with 1 corresponding to the closure expected in a random network of the same size and density.", fig.height=3, fig.pos="h!tb">>=
 # R2 major 2: transitivity normalised by its random-graph expectation (edge density),
 # ratio = global_transitivity / edge_density, computed in transition_year
 ggplot(transition_year, aes(x = year, y = ratio)) +
@@ -1623,6 +1616,8 @@ ggplot(transition_year, aes(x = year, y = ratio)) +
   labs(x = "Year", y = "Transitivity / edge density")
 @
 
+% SUGGESTED REPLACEMENT for the first two sentences of the paragraph below:
+% Overall, these results suggest that the reorganization of the marriage network was gradual rather than abrupt, although the fall in closure relative to density in the windows ending after 1550 coincides with the reversal in the relative position of the two factions. Closure relative to density reaches its minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly.
 Overall, these measures suggest that the reorganization of the marriage network was gradual rather than abrupt, although the fall in closure relative to density in the windows ending after 1550 coincides with the reversal in the relative position of the two factions. Both average constraint and closure (transitivity) relative to density reach their minimum around \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly. The decline in closure suggests that marriages increasingly connected families belonging to different local neighborhoods. An important question is whether these new ties also crossed the traditional political divisions within the Venetian patriciate.
 
 % Previous caption: fig.cap="Evolution of assortativity coefficients by factional affiliation."
@@ -2108,6 +2103,8 @@ This interpretation is borne out by the succession of doges following Leonardo D
 
 This study examined the evolution of the Venetian patrician marriage network over the two centuries of the \emph{curti} monopoly of the dogeship and the years immediately following its end. The objective of this study was to investigate the network characteristics associated with this prolonged monopoly and the structural changes accompanying its eventual disappearance, as captured by our two research questions. One might expect the end of the \emph{curti} monopoly to coincide with the emergence of a new and clearly distinct network configuration. Our results instead point to a more gradual process, in which the structural characteristics associated with the monopoly progressively weakened as the marriage network reorganized. This is consistent with the way marriage networks evolve. Because marriages depend not only on strategic choices but also on demographic opportunities, including the contemporaneous availability of suitable spouses across the patriciate, structural changes should not be expected to coincide precisely with political events. The end of the \emph{curti} monopoly in 1612 therefore marks only one stage in a broader reorganization of the marriage network that began earlier and continued well beyond that date.
 
+% SUGGESTED REPLACEMENT for the second sentence of the paragraph below ("The number of participating families..."):
+% The number of participating families gradually declined, closure relative to density weakened, and the two principal factions became progressively less distinct as marriages increasingly connected them.
 Beginning in the mid-sixteenth century, several structural indicators point to a prolonged reorganization of the marriage network. The number of participating families gradually declined, edge density also changed, and the two principal factions became progressively less distinct as marriages increasingly connected them. Yet, the political monopoly of the \emph{curti} persisted throughout the transition.
 
 \parstart{ten}{This reorganization unfolded against} a backdrop of institutional change. The 1582–83 reform of the Council of Ten and its \emph{Zonta} curtailed their powers and shifted important diplomatic and financial functions to the College and Senate. Historians differ over the reform’s political significance: \citet{cozzi1958doge, bouwsma1968venice} associate it with the emergence of a new political cleavage within the nobility, between the \emph{giovani} and the \emph{vecchi}, while \citet[p.~36]{burke1974} describes the conflict partly as one between greater and lesser nobility. The reform clearly marked a major institutional discontinuity, but whether it also produced a substantive redistribution of political power among patrician families or factions remains contested.
@@ -2119,6 +2116,8 @@ First, the results show that the \emph{grandi curti} prolonged political dominan
 
 Second, the evidence shows that the decline and eventual end of the monopoly were accompanied by a prolonged structural reorganization of the marriage network rather than by an abrupt transformation. The convergence observed in average path lengths, closeness centrality, and the global structural measures, as well as  the correlation in assortativity,  indicate that the distinction between the two principal factions progressively weakened during the late sixteenth and early seventeenth centuries. Importantly, these measures evolved on different timescales, reinforcing the conclusion that the reorganization was gradual rather than concentrated around a single turning point. 
 
+% SUGGESTED REPLACEMENT for the last two sentences of the paragraph below ("As a result, the structure of the network evolved..."):
+% As a result, the structure of the network evolved, as reflected in the observed decline of closure relative to density. Importantly, this process began well before the end of the \emph{curti} monopoly.
 The reorganization was not driven exclusively by political dynamics. From the second half of the sixteenth century onward, patrician families increasingly adopted the practice of marrying only one child in order to preserve family wealth. Reflected in our data by the decline in the number of marriages from the \Sexpr{max_marriages_extra_longhi} time slice onward, this demographic shift progressively reduced opportunities for forming marriage alliances. As a result, the structure of the network evolved, as reflected in the observed changes in network density. Importantly, this process began while edge density was still increasing, before it reached its peak and started to decline.
 
 As the marriage network became less cohesive, brokerage positions appear to have acquired increasing structural importance, providing a possible explanation for the growing prominence of high-betweenness families during the final stages of the transition.
