@@ -1873,20 +1873,9 @@ assortativity_reversal_splits <- function(series_name) range(assortativity_rever
 # Figure: the series of casenuove.assortativity, one per panel, with the rewiring bands (R2 major 3(c))
 assortativity_null_bands$series_label <- factor(mixing_series_labels[assortativity_null_bands$series],
                                                 levels = mixing_series_labels)
-# Plot dropped, replaced by casenuove.assortativity.merged; computations kept
-# ggplot(assortativity_null_bands, aes(x = year)) +
-#   geom_ribbon(aes(ymin = null_low, ymax = null_high), fill = "grey80", alpha = 0.6) +
-#   geom_line(aes(y = null_mean), linetype = "dashed", color = "grey40") +
-#   geom_hline(yintercept = 0, color = "grey60", linewidth = 0.3) +
-#   geom_line(aes(y = observed, color = series_label), linewidth = 0.8) +
-#   facet_wrap(~ series_label, ncol = 1, scales = "free_y") +
-#   scale_color_manual(values = setNames(c("red", "gold", "goldenrod"), mixing_series_labels), guide = "none") +
-#   labs(x = "Year", y = "Coefficient") +
-#   theme_minimal()
 @
 
-% Replaces the figures of casenuove.assortativity and casenuove.assortativity.null, whose plots are commented out.
-<<casenuove.assortativity.merged, echo=F, message=F, fig.cap=paste0("Intra-faction assortativity coefficients for the \\emph{grandi curti} and the \\emph{longhi} (top) and \\emph{longhi}--\\emph{grandi curti} preference index (bottom). Solid lines: observed values; dashed lines and shaded bands: mean and 95\\% intervals of ", ASSORTATIVITY_REWIRING_REPLICATES, " degree-preserving rewired networks. Grey line: zero."), fig.pos="h!tb", fig.height=5.5>>=
+<<casenuove.assortativity.merged, echo=F, message=F, fig.cap=paste0("Intra-faction assortativity coefficients for the \\emph{grandi curti} and the \\emph{longhi} (top) and \\emph{longhi}--\\emph{grandi curti} preference index (bottom). Solid lines: observed values; dashed lines and shaded bands: mean and 95\\% intervals of ", ASSORTATIVITY_REWIRING_REPLICATES, " degree-preserving rewired networks. Grey line: zero."), fig.pos="h!tb", fig.height=6>>=
 # Merges casenuove.assortativity and casenuove.assortativity.null: both factions on the same axes,
 # so that their crossover is visible, with the rewiring bands (R2 major 3(c)). Only a chart: reuses
 # assortativity_null_bands, computed in casenuove.assortativity.null; nothing is run again.
@@ -1910,18 +1899,28 @@ excess_gap_after <- max(abs(assortativity_excess_gap[!windows_before_split]))
 
 assortativity_merged_colors <- c("Grandi Curti" = "red", "Longhi" = "gold",
                                  "Longhi-Grandi Curti preference" = "goldenrod")
+# Darker shades of the same hues for the dashed rewiring means, so that they stand out against the bands
+assortativity_null_mean_colors <- c("Grandi Curti" = "red4", "Longhi" = "gold4",
+                                    "Longhi-Grandi Curti preference" = "darkgoldenrod4")
+# One legend with two rows: observed lines, and rewiring means together with their bands
+rewired_label <- function(curve_name) paste0(curve_name, ", rewired")
+assortativity_line_colors <- c(assortativity_merged_colors,
+                               setNames(assortativity_null_mean_colors, rewired_label(names(assortativity_null_mean_colors))))
+assortativity_band_fills <- c(assortativity_merged_colors,
+                              setNames(assortativity_merged_colors, rewired_label(names(assortativity_merged_colors))))
 
-ggplot(assortativity_merged_bands, aes(x = year, color = curve, fill = curve)) +
-  geom_ribbon(aes(ymin = null_low, ymax = null_high), alpha = 0.2, color = NA) +
+ggplot(assortativity_merged_bands, aes(x = year)) +
+  geom_ribbon(aes(ymin = null_low, ymax = null_high, fill = rewired_label(curve)), alpha = 0.2) +
   geom_hline(yintercept = 0, color = "grey60", linewidth = 0.3) +
-  geom_line(aes(y = null_mean), linetype = "dashed", linewidth = 0.5) +
-  geom_line(aes(y = observed), linewidth = 0.9) +
+  geom_line(aes(y = null_mean, color = rewired_label(curve)), linetype = "dashed", linewidth = 0.7) +
+  geom_line(aes(y = observed, color = curve), linewidth = 0.9) +
   facet_wrap(~ panel, ncol = 1, scales = "free_y") +
-  scale_color_manual(name = NULL, values = assortativity_merged_colors) +
-  scale_fill_manual(name = NULL, values = assortativity_merged_colors) +
+  scale_color_manual(name = NULL, values = assortativity_line_colors, limits = names(assortativity_line_colors)) +
+  scale_fill_manual(name = NULL, values = assortativity_band_fills, limits = names(assortativity_band_fills)) +
+  guides(color = guide_legend(nrow = 2, byrow = TRUE), fill = guide_legend(nrow = 2, byrow = TRUE)) +
   labs(x = "Year", y = "Coefficient") +
   theme_minimal() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom", legend.key.width = unit(1, "cm"))
 @
 
 \parstart{assortativity.reference}{Zero is not, however, the reference value} in either panel: the forty families have many more partners than most other families, and in a network without repeated ties, such as ours, this constrains how many ties can fall within a faction. The degree-preserving rewiring benchmark therefore yields negative values. Compared with the \Sexpr{ASSORTATIVITY_REWIRING_REPLICATES} rewirings of each network (top panel of Figure~\ref{fig:casenuove.assortativity.merged}) the observed intra-faction assortativity coefficient exceeds the upper bound of the rewiring interval for the \emph{longhi}  in \Sexpr{windows_above_band("longhi")} of the \Sexpr{assortativity_n_windows} windows, and the coefficient for the \emph{grandi curti} does so in \Sexpr{windows_above_band("grandi_curti")} windows, all ending between \Sexpr{min(years_above_band("grandi_curti"))} and \Sexpr{max(years_above_band("grandi_curti"))}.
