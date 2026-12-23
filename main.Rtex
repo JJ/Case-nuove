@@ -1607,7 +1607,7 @@ max_transitivity_ratio <- round(max(transition_year_sorted$ratio), 1)
 
 \parstart{structural.holes}{Each open triad} leaves two families connected only through a third, creating a structural hole between them in the sense of \citet{burt1992structural}. Well before the end of the monopoly, the marriage network may therefore have offered greater scope for brokerage between families; we examine the political relevance of this brokerage in Section~\ref{ssec:brokerage}.
 
-<<casenuove.transitivity.density, echo=F, fig.cap="Global transitivity relative to edge density (binary network), with 1 corresponding to the closure expected in a random network of the same size and density.", fig.height=3, fig.pos="h!tb">>=
+<<casenuove.transitivity.density, echo=F, fig.cap="Global transitivity relative to edge density.", fig.height=3, fig.pos="h!tb">>=
 # R2 major 2: transitivity normalised by its random-graph expectation (edge density),
 # ratio = global_transitivity / edge_density, computed in transition_year
 ggplot(transition_year, aes(x = year, y = ratio)) +
