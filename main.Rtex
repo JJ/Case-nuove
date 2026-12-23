@@ -631,7 +631,7 @@ The analysis proceeds in three stages. Section~\ref{ssec:cohesion} examines chan
 
 % What we are interested in is to check the cohesion of the different possible factions. Since we are speaking about a power core and a periphery, we are mainly speaking about distances in network terms, that is, how easy would be to reach any member of the social network from any other, and how these evolve; in time, a group can gain or lose cohesiveness if distances among them change, and it can also {\em dilute} itself among the rest if it is {\em closer} in network terms to its periphery. Our main hypothesis here would be that the faction that is able to {\em differentiate less} from its periphery while maintaining a high cohesion itself would be more likely to gather a qualified majority big enough to be able to get closer, or even achieve, election to office of dogeship.
 
-\subsection{Network cohesion and factional position}\label{ssec:cohesion}
+\subsection{Network cohesion and factional structure}\label{ssec:cohesion}
 
 This section examines different aspects of network cohesion, including connectivity, factional structure, and distances within and between factions.
 
@@ -1566,9 +1566,6 @@ Taken together, the evidence presented in this section provides further insight 
 
 \subsection{Network Reorganization}\label{ssec:reorganization}
 
-% Moved to the exploratory analysis section, along with its anchor:
-% \parstart{binary.network}{In all cases, and in order to prevent} the number of marriages between two families from introducing  any kind of bias, we will apply all measures on the binary network, where families are either connected by marriage or not.
-% We need now to write a new introduction - JJ
 
 <<casenuove.constraint, echo=F>>=
 
@@ -1604,10 +1601,10 @@ transitivity_ratio_after_1550 <- round(mean(transition_year_sorted$ratio[transit
 min_transitivity_ratio <- round(min(transition_year_sorted$ratio), 1)
 max_transitivity_ratio <- round(max(transition_year_sorted$ratio), 1)
 @
-Having traced the factions’ changing positions in the network, we now examine how marriage ties were organized: whether they formed closed groups and whether they tended to remain within factional boundaries.
 
-We begin with closure.
-\parstart{closure.density}{Changes in the network’s average closeness centrality} indicate shifts in its overall pattern of proximity among families, but do not show whether the network’s local structure also changed. We therefore examine closure using global transitivity, defined as the share of connected triads of families that form closed triangles. Transitivity rises until  \Sexpr{max_transitivity_year}, but edge density---the ratio between observed and possible marriage ties---rises faster. Closure is therefore better assessed relative to density. In a random network with the same number of families and ties, expected global transitivity is approximately equal to edge density. Thus, a ratio of observed transitivity to edge density near 1 matches the random expectation, while a ratio above 1 indicates excess transitivity. Figure~\ref{fig:casenuove.transitivity.density} reports this ratio.
+Section 4.1 showed that the \emph{grandi curti}’s proximity advantage was lost around mid-sixteenth-century. Changes in proximity, however, do not show whether the network’s organization also changed. We therefore examine whether marriage ties formed closed groups and whether they followed factional lines. 
+
+\parstart{closure.density}{Our first measure of closure is global transitivity} defined as the share of connected triads of families that form closed triangles. Transitivity rises until  \Sexpr{max_transitivity_year}, but edge density---the ratio between observed and possible marriage ties---rises faster. Closure is therefore better assessed relative to density. Figure~\ref{fig:casenuove.transitivity.density} plots the ratio of observed transitivity to edge density. In a random network with the same number of families and ties, expected global transitivity is approximately equal to edge density. Thus, a ratio of observed transitivity to edge density near 1 matches the random expectation, while a ratio above 1 indicates excess transitivity. 
 
 \parstart{closure.decline}{Throughout the period, global transitivity} in the marriage network is between \Sexpr{min_transitivity_ratio} and \Sexpr{max_transitivity_ratio} times the level expected in a random network of the same size and density, so closure remains a defining feature of the patriciate. This ratio nevertheless declines: it averages  \Sexpr{transitivity_ratio_before_1550} in the windows ending before 1550 and  \Sexpr{transitivity_ratio_after_1550} in those ending afterwards, then falls until about \Sexpr{min_transitivity_ratio_year}, shortly after the end of the \emph{curti} monopoly, before recovering slightly. Relative closure thus weakened for several decades before raw transitivity itself began to decline, suggesting that the expanding set of marriage ties was less strongly associated with triangle formation.
 
