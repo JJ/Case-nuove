@@ -610,10 +610,9 @@ This exploratory analysis suggests two main conclusions. First, the dogeship was
 \section{Structural Evolution of the Venetian Marriage Network}
 
 <<casenuove.cohesiveness.sequence, echo=F>>=
-INITIAL_YEAR_EXPERIMENTS <- 1400
 FINAL_YEAR_EXPERIMENTS <- 1575
 
-window_sequence <- seq(from = INITIAL_YEAR_EXPERIMENTS, to = FINAL_YEAR_EXPERIMENTS, by = 5)
+window_sequence <- seq(from = FIRST_YEAR_UNDER_STUDY, to = FINAL_YEAR_EXPERIMENTS, by = 5)
 
 # Cached chunks (null models, rewirings) are rerun only when their own code changes, so the
 # data and window parameters they use are added to their cache key through cache.extra
@@ -624,7 +623,7 @@ null_model_cache_inputs <- list(
 )
 @
 
-We now turn to the evolution of the marriage network over the period \Sexpr{INITIAL_YEAR_EXPERIMENTS}--\Sexpr{FINAL_YEAR_EXPERIMENTS+DEPTH_IN_YEARS}, with the aim of examining how its structure changed over the two centuries of the \emph{curti} monopoly and the years immediately following its end. To capture structural changes at a finer temporal resolution, we continue to use \Sexpr{DEPTH_IN_YEARS}-year moving windows but shift them every five years, rather than every fifty. This produces a sequence of \Sexpr{length(window_sequence)} overlapping networks, allowing us to follow the evolution of the network in considerably greater detail. The data for all network slices are available in the paper's online repository under a free license.
+We now turn to the evolution of the marriage network over the period \Sexpr{FIRST_YEAR_UNDER_STUDY}--\Sexpr{FINAL_YEAR_EXPERIMENTS+DEPTH_IN_YEARS}, with the aim of examining how its structure changed over the two centuries of the \emph{curti} monopoly and the years immediately following its end. To capture structural changes at a finer temporal resolution, we continue to use \Sexpr{DEPTH_IN_YEARS}-year moving windows but shift them every five years, rather than every fifty. This produces a sequence of \Sexpr{length(window_sequence)} overlapping networks, allowing us to follow the evolution of the network in considerably greater detail. The data for all network slices are available in the paper's online repository under a free license.
 
 The analysis proceeds in three stages. Section~\ref{ssec:cohesion} examines changes in the overall cohesion and centrality of the marriage network. Section~\ref{ssec:reorganization} considers how patterns of marriage formation evolved, focusing on global network structure, factional mixing, and the intensity of marriage activity. Finally, Section~\ref{ssec:brokerage} examines the evolution of brokerage positions to assess whether the changing network structure altered the mechanisms through which individual families could exercise political influence.
 
@@ -775,7 +774,6 @@ ducali <- family_labels[ family_labels$Ducale == 1,]$Family
 
 curti_congiurati <- ducali[ !(ducali %in% c("Steno", "Ponte", "Cicogna")) ]
 
-window_sequence <- seq(from = 1400, to = 1575, by = 5)
 distances_window <- data.frame( total = numeric(),
                                 congiurati = numeric(),
                                 congiurati_norm = numeric(),
