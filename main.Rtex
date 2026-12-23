@@ -345,6 +345,10 @@ We rely on three datasets: an existing database of marriages among Venetian nobl
 noble_marriages <- read.csv("data/noble-marriages-year.csv", stringsAsFactors = FALSE)
 first_year <- min(noble_marriages$year)
 last_year <- max(noble_marriages$year)
+
+FIRST_YEAR_UNDER_STUDY <- 1400
+LAST_YEAR_UNDER_STUDY <- 1650
+STUDY_RANGE <- paste0(FIRST_YEAR_UNDER_STUDY, "--", LAST_YEAR_UNDER_STUDY)
 @
 %
 The first dataset, which forms the basis of our network analysis, consists of  Venetian matrimonial records spanning the period from \Sexpr{first_year} to \Sexpr{last_year}. Originally compiled by \cite{PugaTrefler}, it was normalized and adapted by \cite{merelo2024intra} and \cite{histories4020012}. Each record corresponds to a single marriage entry in the Avogaria del Comun registers, the magistracy responsible for recording marriages involving at least one noble. Most entries are dated and include the spouses’ first names and noble family affiliation. The second dataset provides the names of the doges and the year of their appointment and is taken from the {\sf dogesr} package \citep{merelo2022good} which used the Wikipedia timeline as a source. % Loaded now in the casenuove.table.parties chunk
@@ -365,17 +369,14 @@ We then exclude observations  that meet any of the following criteria:\begin{ite
 The first criterion excludes marriages involving families that never belonged to the patriciate, while the second excludes marriages contracted before a family's admission to the nobility. In both cases, the union cannot represent a political alliance within the patriciate. Undated marriages are excluded because it is not possible to determine the noble status of the spouses at the time of the marriage.  % The file loaded above is already filtered with all these families dropped.
 
 
-<<casenuove.number_of_marriages_per_year, messages=F,echo=F, fig.cap="Number of marriages per year, 1400--1650.", fig.height=4>>=
+<<casenuove.number_of_marriages_per_year, messages=F,echo=F, fig.cap=paste0("Number of marriages per year, ", STUDY_RANGE , "."), fig.height=4>>=
 library(ggplot2)
-
-FIRST_YEAR_UNDER_STUDY <- 1400
-LAST_YEAR_UNDER_STUDY <- 1650
 
 noble_marriages %>% group_by( year ) %>% summarise( matrimonies=n()) %>% filter( year >= FIRST_YEAR_UNDER_STUDY & year <= LAST_YEAR_UNDER_STUDY ) -> marriages_by_year
 ggplot(marriages_by_year, aes(x=year,y=matrimonies))+geom_line()+geom_point()+theme_minimal()+labs(y="Marriages", x="Year")
 @
 
-Restricting the data to the period considered in this study (1400--1650) yields a final dataset of \Sexpr{sum(marriages_by_year$matrimonies)} marriages. Figure~\ref{fig:casenuove.number_of_marriages_per_year} reports the annual number of marriages over this period.
+Restricting the data to the period considered in this study (\Sexpr{STUDY_RANGE}) yields a final dataset of \Sexpr{sum(marriages_by_year$matrimonies)} marriages. Figure~\ref{fig:casenuove.number_of_marriages_per_year} reports the annual number of marriages over this period.
 
 
 \subsection{Validation and biases}\label{ssec:validation}
