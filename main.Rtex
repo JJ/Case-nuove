@@ -364,15 +364,6 @@ Because the three datasets come from different sources, we harmonize family name
 \item When Raines distinguishes between branches of the same family, e.g., Mora (S. Marcuola) and Mora (S. Felice), we collapse them into a single family and assign the earliest admission date, since the matrimonial dataset records only family names rather than individual branches. This applies only to few families, all admitted after the period under study, and therefore does not affect the results.
 \end{itemize}
 
-We then exclude observations  that meet any of the following criteria:\begin{itemize}
-\item one of the spouses is not noble (identified in the  Puga and Trefler dataset by an empty “Standard Family Name” field);
-\item the marriage predates the admission to the nobility of one of the families involved;
-\item the marriage is undated.
-\item \parstart{study.period}{We also exclude marriages} before \Sexpr{FIRST_YEAR_UNDER_STUDY} for two reasons: first, as indicated below the marriages before that date might have a different source since the institution of the Avogaria di Comun started to register marriages only by that date; second, as a matter of fact there are only \Sexpr{excluded_marriages}, almost half of them in 1398.
-\end{itemize}
-The first criterion excludes marriages involving families that never belonged to the patriciate, while the second excludes marriages contracted before a family's admission to the nobility. In both cases, the union cannot represent a political alliance within the patriciate. Undated marriages are excluded because it is not possible to determine the noble status of the spouses at the time of the marriage.  % The file loaded above is already filtered with all these families dropped.
-
-
 <<casenuove.number_of_marriages_per_year, messages=F,echo=F, fig.cap=paste0("Number of marriages per year, ", STUDY_RANGE , "."), fig.height=4>>=
 library(ggplot2)
 
@@ -380,7 +371,14 @@ noble_marriages %>% group_by( year ) %>% summarise( matrimonies=n()) %>% filter(
 ggplot(marriages_by_year, aes(x=year,y=matrimonies))+geom_line()+geom_point()+theme_minimal()+labs(y="Marriages", x="Year")
 @
 
-Restricting the data to the period considered in this study (\Sexpr{STUDY_RANGE}) yields a final dataset of \Sexpr{sum(marriages_by_year$matrimonies)} marriages. Figure~\ref{fig:casenuove.number_of_marriages_per_year} reports the annual number of marriages over this period.
+We then exclude observations  that meet any of the following criteria:\begin{itemize}
+\item one of the spouses is not noble (identified in the  Puga and Trefler dataset by an empty “Standard Family Name” field);
+\item the marriage predates the admission to the nobility of one of the families involved;
+\item the marriage is undated;
+\item the marriage predates \Sexpr{FIRST_YEAR_UNDER_STUDY}. 
+\end{itemize}
+The first criterion excludes marriages involving families that never belonged to the patriciate, while the second excludes marriages contracted before a family's admission to the nobility. In both cases, the union cannot represent a political alliance within the patriciate. Undated marriages are excluded because it is not possible to determine the noble status of the spouses at the time of the marriage. \parstart{study.period}{Finally, we exclude marriages before \Sexpr{FIRST_YEAR_UNDER_STUDY} because the Avogaria di Comun} began registering marriages only from that year onward, so earlier records may derive from a different source. There are only \Sexpr{excluded_marriages} such marriages, almost half of which date to 1398.  % The file loaded above is already filtered with all these families dropped.
+Applying these exclusions leaves \Sexpr{sum(marriages_by_year$matrimonies)}   marriages. Figure~\ref{fig:casenuove.number_of_marriages_per_year} shows the  the annual number of marriages over the period (\Sexpr{STUDY_RANGE}).
 
 
 \subsection{Validation and biases}\label{ssec:validation}
@@ -748,11 +746,8 @@ Two features stand out in the figure. First, the size of the patrician network e
 
 \parstart{modularity.null}{Still, the network might exhibit some degree of modularity,} revealing persistent coalitions that could be mobilized across successive elections to secure the election of a doge from their faction.  We assess this possibility by applying the Leiden algorithm \citep{traag2019louvain} to maximize modularity \citep{newman2006modularity} in each time window. Since this procedure can yield positive values even in random networks \citep{guimera2004modularity,reichardt2006networks}, we compare the highest modularity obtained across five Leiden runs on the observed network with the highest modularity obtained for each of 50 degree-preserving randomized networks in the same window.
 
-What we find is that the difference between observed and randomized modularity in standard deviations of the randomized values ($z$-score; see \citealp{fortunato2010community}) varies over the period, indicating that the network's community structure is not constant. Whether this variations begins at a specific point in time and continues to evolve thereafter remains to be determined. A least-squares estimate of a single change in its mean places it in the window ending in \Sexpr{modularity_shift_year}: the $z$-score exceeds 2 in only \Sexpr{sum(modularity_significant[mod_before])} of the \Sexpr{sum(mod_before)} earlier windows, but in \Sexpr{sum(modularity_significant[mod_after])} of the \Sexpr{sum(mod_after)} windows from \Sexpr{modularity_shift_year} onward. This means that before that year, the main connected component, which contains nearly all families, shows no community structure beyond what the number of distinct marriage partners of each family would yield, that is, no distinct political coalitions. A weak community structure appears only afterwards; even then, the difference is small: observed modularity never exceeds the randomized mean by more than \Sexpr{round(max_modularity_gap, 3)}. This modest increase, which appears only in the final years of the \emph{curti}’s monopoly, is more consistent with a late reorganization of the marriage network than with a durable division into factional blocs; it does not, by itself, establish the existence of durable coalitions or show that the network was organized around factional blocs.
-% SUGGESTION - JJ
-% In the paragraph above, replace "that is, no distinct political coalitions" with
-% "that is, no distinct groups of families that preferentially married among themselves"
-% Reason: modularity here only measures which families married each other, so it cannot rule out political coalitions as such.
+What we find is that the difference between observed and randomized modularity in standard deviations of the randomized values ($z$-score; see \citealp{fortunato2010community}) varies over the period, indicating that the network's community structure is not constant. Whether this variations begins at a specific point in time and continues to evolve thereafter remains to be determined. A least-squares estimate of a single change in its mean places it in the window ending in \Sexpr{modularity_shift_year}: the $z$-score exceeds 2 in only \Sexpr{sum(modularity_significant[mod_before])} of the \Sexpr{sum(mod_before)} earlier windows, but in \Sexpr{sum(modularity_significant[mod_after])} of the \Sexpr{sum(mod_after)} windows from \Sexpr{modularity_shift_year} onward. This means that before that year, the main connected component, which contains nearly all families, shows no community structure beyond what the number of distinct marriage partners of each family would yield, that is, no distinct group of families that preferentially married among themselves. A weak community structure appears only afterwards; even then, the difference is small: observed modularity never exceeds the randomized mean by more than \Sexpr{round(max_modularity_gap, 3)}. This modest increase, which appears only in the final years of the \emph{curti}’s monopoly, is more consistent with a late reorganization of the marriage network than with a durable division into factions; it does not, by itself, establish the existence of durable coalitions or show that the network was organized around factional blocs.
+
 
 % End of second section on modularity
 
@@ -766,7 +761,7 @@ We next examine how close families in the main connected component were to one a
  \item the inter-faction ASPL, computed as the average shortest path over all pairs of \emph{longhi} and \emph{grandi curti} families. This series is shown as a solid orange line, combining the colors of the two factions.
  \end{itemize}
 
-\noindent For all distance-based measures, we treat the marriage network as unweighted. Two families directly connected by marriage are therefore at distance 1, regardless of how many marriages link them. We measure path length by counting the marriage ties along the shortest path.
+\noindent As we treat the marriage network as unweighted, two families directly connected by marriage are at distance 1 and path length counts the marriage ties along the shortest path.
 
 
  <<casenuove.analysis, cache=T, cache.extra=null_model_cache_inputs, echo=F, message=F, fig.cap="Evolution of intra-, extra-, and inter-faction average shortest path lengths (ASPL). Networks are computed over 75-year windows at 5-year intervals.", fig.height=5, fig.pos="h!tb">>=
