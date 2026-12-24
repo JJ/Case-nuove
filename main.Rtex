@@ -479,7 +479,7 @@ This section provides a first examination of the marriage network and its evolut
 
 <<casenuove.graphs,echo=F,message=F,fig.cap="Marriage networks based on 75-year moving windows (50-year intervals). Gold nodes denote \\emph{longhi}, red nodes \\emph{grandi curti}, grey nodes other \\emph{curti}; dogal families are shown as squares.", out.width="50%", fig.show="hold", fig.height=6.15>>=
 INITIAL_YEAR_OVERVIEW <- 1400
-FINAL_YEAR_OVERVIEW <- 1600
+FINAL_YEAR_OVERVIEW <- 1550
 
 window_sequence <- seq(from = INITIAL_YEAR_OVERVIEW, to = FINAL_YEAR_OVERVIEW, by = 50)
 assortativity <- data.frame( curti_longhi = numeric(),
