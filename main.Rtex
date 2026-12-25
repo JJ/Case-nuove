@@ -353,7 +353,7 @@ excluded_marriages <- noble_marriages %>% group_by( year ) %>% summarise( matrim
   summarise(total = sum(matrimonies))
 @
 %
-The first dataset, which forms the basis of our network analysis, consists of  Venetian matrimonial records spanning the period from \Sexpr{first_year} to \Sexpr{last_year}. Originally compiled by \cite{PugaTrefler}, it was normalized and adapted by \cite{merelo2024intra} and \cite{histories4020012}. Each record corresponds to a single marriage entry in the Avogaria di Comun registers, the magistracy responsible for recording marriages involving at least one noble. Most entries are dated and include the spouses’ first names and noble family affiliation. The second dataset provides the names of the doges and the year of their appointment and is taken from the {\sf dogesr} package \citep{merelo2022good} which used the Wikipedia timeline as a source. % Loaded now in the casenuove.table.parties chunk
+The first dataset, which forms the basis of our network analysis, consists of  Venetian matrimonial records spanning the period from \Sexpr{first_year} to \Sexpr{last_year}. Originally compiled by \cite{PugaTrefler}, it was normalized and adapted by \cite{merelo2024intra} and \cite{histories4020012}. Most entries are dated and include the spouses’ first names and noble family affiliation. For our analysis we restrict attention to records from \Sexpr{FIRST_YEAR_UNDER_STUDY} to \Sexpr{LAST_YEAR_UNDER_STUDY}.\footnote{\ Following \cite{PugaTrefler} we exclude the \Sexpr{excluded_marriages} marriages before \Sexpr{FIRST_YEAR_UNDER_STUDY} because they are too scattered to offer a reliable picture of all the marriages.} The second dataset provides the names of the doges and the year of their appointment and is taken from the {\sf dogesr} package \citep{merelo2022good} which used the Wikipedia timeline as a source. % Loaded now in the casenuove.table.parties chunk
 A third dataset records, for each noble family, its factional affiliation  and the date of its admission to the nobility.  Families are assigned to one of three groups: \emph{longhi}, \emph{grandi curti}, or other \emph{curti}, following  the fifteenth-century classification described in Section~\ref{patriciate}. Admission dates are drawn from \cite{raines2003cooptazione}, which also reports the extinction date for each noble family, defined as the last year in which the family appears in the documentary record. This third dataset is publicly available in the paper repository under an open license.
 
 Because the three datasets come from different sources, we harmonize family names to ensure consistent identification across records. When a direct match is not possible, we proceed as follows:\begin{itemize}
@@ -374,10 +374,9 @@ ggplot(marriages_by_year, aes(x=year,y=matrimonies))+geom_line()+geom_point()+th
 We then exclude observations  that meet any of the following criteria:\begin{itemize}
 \item one of the spouses is not noble (identified in the  Puga and Trefler dataset by an empty “Standard Family Name” field);
 \item the marriage predates the admission to the nobility of one of the families involved;
-\item the marriage is undated;
-\item the marriage predates \Sexpr{FIRST_YEAR_UNDER_STUDY}. 
+\item the marriage is undated. 
 \end{itemize}
-The first criterion excludes marriages involving families that never belonged to the patriciate, while the second excludes marriages contracted before a family's admission to the nobility. In both cases, the union cannot represent a political alliance within the patriciate. Undated marriages are excluded because it is not possible to determine the noble status of the spouses at the time of the marriage. \parstart{study.period}{Finally, we exclude marriages before \Sexpr{FIRST_YEAR_UNDER_STUDY} because the Avogaria di Comun} began registering marriages only from that year onward, so earlier records may derive from a different source. There are only \Sexpr{excluded_marriages} such marriages, almost half of which date to 1398.  % The file loaded above is already filtered with all these families dropped.
+The first criterion excludes marriages involving families that never belonged to the patriciate, while the second excludes marriages contracted before a family's admission to the nobility. In both cases, the union cannot represent a political alliance within the patriciate. Undated marriages are excluded because it is not possible to determine the noble status of the spouses at the time of the marriage. 
 Applying these exclusions leaves \Sexpr{sum(marriages_by_year$matrimonies)}   marriages. Figure~\ref{fig:casenuove.number_of_marriages_per_year} shows the  the annual number of marriages over the period (\Sexpr{STUDY_RANGE}).
 
 
@@ -762,7 +761,7 @@ We next examine how close families in the main connected component were to one a
  \item the inter-faction ASPL, computed as the average shortest path over all pairs of \emph{longhi} and \emph{grandi curti} families. This series is shown as a solid orange line, combining the colors of the two factions.
  \end{itemize}
 
-\noindent As we treat the marriage network as unweighted, two families directly connected by marriage are at distance 1 and path length counts the marriage ties along the shortest path.
+\noindent Since we treat the marriage network as unweighted, two families directly connected by marriage are at distance 1 and path length counts the marriage ties along the shortest path.
 
 
  <<casenuove.analysis, cache=T, cache.extra=null_model_cache_inputs, echo=F, message=F, fig.cap="Evolution of intra-, extra-, and inter-faction average shortest path lengths (ASPL). Networks are computed over 75-year windows at 5-year intervals.", fig.height=5, fig.pos="h!tb">>=
