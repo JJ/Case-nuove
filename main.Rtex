@@ -597,20 +597,20 @@ for (graph in graph_list) {
           geom_point(color=betweenness_df_sorted$color,alpha=0.5, shape=betweenness_df_sorted$shape,
                      size=betweenness_df_sorted$size)+
           ylab("Betweenness centrality")+
-          scale_x_log10()+scale_y_log10(limits = c(0.1, 1900))+theme_minimal()+xlab(paste("Years", initial_year, "-", initial_year+DEPTH_IN_YEARS)))
+          scale_x_log10()+scale_y_log10()+theme_minimal()+xlab(paste("Years", initial_year, "-", initial_year+DEPTH_IN_YEARS)))
   initial_year <- initial_year + 50
 }
 @
 
 To better understand the structure and evolution of political intermediation within the Venetian patriciate, Figure \ref{fig:casenuove.betweenness} shows the distribution of betweenness centrality by rank across the \Sexpr{length(window_sequence)} overlapping periods.  All graphs use the same log-log scale: the $y$-axis scale reports betweenness centrality, while the $x$ axis reports the rank of families with a betweenness value greater than zero. This common scaling makes it possible to compare the concentration of intermediation power across periods. Node colors follow the same coding as in Figure~\ref{fig:casenuove.graphs}: gold for \emph{longhi}, red for \emph{grandi curti}, and grey for other \emph{curti}, with squares representing families that got one of them elected as doge during the corresponding period.
 
-As the figure shows, betweenness is unevenly distributed in every period: a restricted group of families concentrates most of the intermediation, and values fall sharply around the 100th rank. Despite the formal political equality of nobles, peripheral families thus depended on a more central elite that mediated access to the wider network.
+\parstart{betweenness.distribution}{As the figure shows, betweenness is unevenly distributed} in every period: a restricted group of families concentrates most of the intermediation, and values fall sharply around the 100th rank. Despite the formal political equality of nobles, peripheral families thus depended on a more central elite that mediated access to the wider network.
 This elite, however, did not coincide with either faction.
 The family with the highest betweenness in all four periods, Contarini, was one of the \emph{longhi}, and families from both factions appear among the most central throughout.
 If betweenness had been decisive in dogal elections during the monopoly, the \emph{longhi} could hardly have been excluded from them.
 Their exclusion therefore cannot be attributed to a group of \emph{curti} families controlling intermediation in the marriage network.
 
-The distribution of colors across the graphs provides further insight into the composition of this elite.
+\parstart{betweenness.factions}{The distribution of colors across the graphs} provides further insight into the composition of this elite.
 The Forty Families, i.e., the \emph{longhi} and \emph{grandi curti} families, rank higher in terms of centrality, whereas lower ranks are predominantly occupied by other \emph{curti} families.
 Nevertheless, below the leading position of Contarini, no single faction monopolizes the top ranks in any period.
 For example, in the second graph (1450--1525) two of the three highest-ranked families do not belong to the Forty Families, while in the third graph (1500--1575) all three colors appear among the most central families.
@@ -655,7 +655,7 @@ kable(family_size_table, format = "latex", escape = FALSE, row.names = FALSE, bo
  Turning to the \emph{ducali} families, represented by squares, a further pattern emerges. Throughout most of the periods, the families that elected a doge are distributed across the ranking and only rarely coincide with those occupying the very top positions in terms of betweenness. This pattern is consistent with an electoral system requiring broad majorities, in which success depended on assembling coalitions capable of attracting support from both central and peripheral segments of the patriciate.
  A different pattern, however, emerges in the final period (1550--1625), covering the years immediately following the end of the alleged conspiracy. The corresponding network shows that, alongside lower-ranked \emph{ducali} families, the three families with the highest betweenness also succeeded in electing one of their members doge. These were the \emph{grandi curti} Priuli and Donato (whose members Antonio Priuli and Nicolò Donato were both elected in 1618) and the \emph{longhi} Bembo (Giovanni Bembo was elected in 1615), the second \emph{longhi} family to reach the dogeship after the end of the \emph{curti} monopoly. 
 
-This exploratory analysis suggests two main conclusions. 
+\parstart{exploratory.conclusions}{This exploratory analysis suggests} two main conclusions. 
 First, the dogeship was only rarely secured by the family occupying the most central position in the marriage network. 
 Second, the network provides little evidence of a persistent structural division between the alleged factions: ties between \emph{longhi} and \emph{curti} were widespread, and virtually all families belonged to a single connected component. 
 These findings suggest that the long-lasting monopoly of the dogeship by the \emph{curti} cannot be explained solely in terms of betweenness centrality or the overall pattern of marriage ties.
