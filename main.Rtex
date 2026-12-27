@@ -236,7 +236,9 @@ Beyond the study of political elites, marriage ties have also been analyzed as a
 
 Social network analysis has also been applied to other types of elections. For example, \citet{SODA2025215} analyze the social network of the College of Cardinals before the 2025 papal conclave, showing that node-level measures related to coalition building, social capital, and brokerage can successfully explain, and even predict, the election outcome. Although the institutional setting differs substantially from that of the Venetian Republic, their study illustrates how network structure at multiple scales can shape the selection of political leaders. 
 
-The remainder of the paper is organized as follows. Section~2 reviews the historical and institutional background of the Venetian Republic. Section~3 describes the data and methodology. Section~4 presents the longitudinal analysis of the marriage network and discusses its implications for the two research questions. Section 5~concludes.
+The remainder of the paper is organized as follows. Section~2 reviews the historical and institutional background of the Venetian Republic. Section~3 describes the data and methodology. Section~\ref{sec:divided} examines whether the patriciate was divided into separate blocs, and whether the most central families were those that obtained the dogeship.
+Section~\ref{sec:evolution} presents the longitudinal analysis of the marriage network and discusses its implications for the two research questions.
+Section~\ref{sec:conclusions} concludes.
 
 \section{Historical and Institutional Background}\label{history}
 
@@ -334,7 +336,7 @@ library(dplyr)
 library(igraph)
 @
 
-This section in organized as follows. In Section~\ref{ssec:sources}, we describe the different data sources and the preprocessing steps used to harmonize them. In Section~\ref{ssec:validation}, we discuss how these sources were validated, including a description of potential biases. Finally, in Section~\ref{ssec:exploration}  a descriptive and exploratory analysis is introduced.
+This section in organized as follows. In Section~\ref{ssec:sources}, we describe the different data sources and the preprocessing steps used to harmonize them. In Section~\ref{ssec:validation}, we discuss how these sources were validated, including a description of potential biases. Finally, Section~\ref{ssec:construction} explains how the marriage networks are built and how the factions are defined.
 
 \subsection{Data sources}\label{ssec:sources}
 
@@ -470,16 +472,25 @@ anomalous_years <- marriages_by_year %>%
 
 As an additional validation, we have used an anomaly detection algorithm \citep{hyndman2021detecting} to check if the anomalies in the marriages time series match in some way the historical record. This algorithm, implemented through the package {\sf forecast} available from the CRAN R module repository, has yielded three years: \Sexpr{anomalous_years$year[1]}, \Sexpr{anomalous_years$year[2]} and \Sexpr{anomalous_years$year[3]}; the first two with a positive anomaly, the last one with a negative one. The negative anomaly is clearly associated with the plague epidemic of 1575--77, which claimed more than 50,000 lives, nearly one third of Venice's population, and prompted the republic to commission the construction of the Church of the Redentore as a votive church \citep[p.~209]{Norwich1983}. Positive anomalies are more difficult to explain. The one observed in 1508 falls at the end of one of Venice's last phases of sustained economic prosperity, just before the defeat at Agnadello (1509), which is generally regarded as marking the beginning of Venice's economic decline \citep{lane1973venice}. The anomaly in 1568, by contrast, is more plausibly linked to demographic factors. The census of 1563 records that Venice's population had increased by approximately 50\% over the preceding fifty years, likely enlarging the number of individuals of marriageable age \citep{Sella1994,lane1973venice}.
 
-% TODO: consider moving this to a different section with two separate parts: disproving there are factions, disproving those with the highest fitness get the office - JJ
-\subsection{Initial exploratory analysis}\label{ssec:exploration}
+% DONE: consider moving this to a different section with two separate parts: disproving there are factions, disproving those with the highest fitness get the office - JJ
+% (now Section sec:divided, with subsections ssec:blocs and ssec:central.families; the methodological paragraphs stay here)
+\subsection{Network construction and definition of the factions}\label{ssec:construction}
 
-This section provides a first examination of the marriage network and its evolution over the period under study. This analysis rests on the assumption that, unlike patrilineal ties, marriage alliances created strong but comparatively transient connections \citep{social:memory}. In particular, both \citet[p. 82]{finlay1980politicsrenaissance} and \citet[p. 143]{raines2013rameau} note that these ties typically lasted for about three generations, roughly spanning the period of co-residence across successive cohorts within the same household. On this basis, and assuming a generational length of approximately 25 years, we analyze the network using a \Sexpr{DEPTH_IN_YEARS}-year moving window: at any given time, we include only marital ties formed in the preceding \Sexpr{DEPTH_IN_YEARS} years, in order to capture the “living memory” of past social connections.
+Our analysis rests on the assumption that, unlike patrilineal ties, marriage alliances created strong but comparatively transient connections \citep{social:memory}. In particular, both \citet[p. 82]{finlay1980politicsrenaissance} and \citet[p. 143]{raines2013rameau} note that these ties typically lasted for about three generations, roughly spanning the period of co-residence across successive cohorts within the same household. On this basis, and assuming a generational length of approximately 25 years, we analyze the network using a \Sexpr{DEPTH_IN_YEARS}-year moving window: at any given time, we include only marital ties formed in the preceding \Sexpr{DEPTH_IN_YEARS} years, in order to capture the “living memory” of past social connections.
 
 \parstart{binary.network}{Two families are considered connected} if there is at least one marriage between them during the window, and directly connected families are at distance 1, regardless of how many marriages link them. All network measures in this paper, from betweenness, closeness and path lengths to modularity, assortativity, transitivity and edge density, are computed on this binary network. This avoids favoring pairs of families that intermarried repeatedly, since additional marriages do not make two families {\em closer} in social terms.
 
 \parstart{set-factions}{Before turning to the network analysis, we explain the methodological choices} that inform our approach. Historical accounts describe the conspiracy as an attempt by some \emph{curti} families to exclude the \emph{longhi} from the dogeship, but they do not identify the families involved. We use the sixteen \emph{grandi curti} as our candidate coalition, a choice grounded in a classification that is well established in the historiography and has been reproduced in the secondary literature \citep{romanin1855v4,chojnacki1973search,raines2006invention1,raines2006invention2}. An alternative would have been to use the nineteen \emph{ducali}, the families from which a doge had been elected during the period of the alleged conspiracy, but doing so would make coalition membership depend on both a disputed chronology and the very outcome the conspirators sought to influence. Moreover, dogal elections were contested, and their outcomes could turn on the candidates and circumstances of each contest. Holding the dogeship is therefore an imperfect proxy for participation in the conspiracy.
 
 A further option would have been to infer the coalition's membership by combining evidence from several types of ties, as Padgett and Ansell did in their study of factional organization in Renaissance Florence. Bringing other evidence to bear on the marriage ties would strengthen our analysis, but systematic, comparable data on wealth, office-holding, or other relationships are unavailable for Venice across the full study period (\Sexpr{FIRST_YEAR_UNDER_STUDY}--- \Sexpr{LAST_YEAR_UNDER_STUDY}). However, as Section~\ref{ssec:cohesion} will show, the marriage ties among the \emph{grandi curti} and the rest of the network provide no clear basis for identifying a distinct faction. We therefore define the candidate coalition in advance and use the marriage network to assess how cohesive the \emph{grandi curti} were and what position they occupied within it.
+
+\section{A Divided Patriciate?}\label{sec:divided}
+
+The simplest explanation of the \emph{curti} monopoly is that the patriciate was split into opposing blocs, and that the \emph{grandi curti} and their allies prevailed by combining their social capital.
+If so, the marriage network should show two features: factions that form separate groups, and a dogeship that goes to the families with the most central positions.
+Section~\ref{ssec:blocs} examines the first and Section~\ref{ssec:central.families} the second.
+
+\subsection{Were the factions separate blocs?}\label{ssec:blocs}
 
 <<casenuove.graphs,echo=F,message=F,fig.cap="Marriage networks based on 75-year moving windows (50-year intervals). Gold nodes denote \\emph{longhi}, red nodes \\emph{grandi curti}, grey nodes other \\emph{curti}; dogal families are shown as squares.", out.width="50%", fig.show="hold", fig.height=6.15, fig.pos="h!tb">>=
 FINAL_YEAR_OVERVIEW <- 1550
@@ -539,10 +550,15 @@ for (y in window_sequence ) {
   assortativity_quaranta <- assortativity_nominal(marriage_graph, V(marriage_graph)$types_quaranta, directed = FALSE)
 
   E(marriage_graph)$distances <- 1
-  V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% ducali, "Ducali", "Corti"))
+  # Red used to mark the ducali, which also include Steno, Ponte and Cicogna (not grandi curti)
+  # V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% ducali, "Ducali", "Corti"))
+  # V(marriage_graph)$color <- ifelse(V(marriage_graph)$Group == "Longhi",
+  #                                   "gold",
+  #                                   ifelse(V(marriage_graph)$Group=="Ducali","red","darkgray"))
+  V(marriage_graph)$Group <- ifelse(V(marriage_graph)$name %in% longhi, "Longhi", ifelse(V(marriage_graph)$name %in% grandi_curti, "Grandi curti", "Corti"))
   V(marriage_graph)$color <- ifelse(V(marriage_graph)$Group == "Longhi",
                                     "gold",
-                                    ifelse(V(marriage_graph)$Group=="Ducali","red","darkgray"))
+                                    ifelse(V(marriage_graph)$Group=="Grandi curti","red","darkgray"))
 
   V(marriage_graph)$shape <- ifelse(V(marriage_graph)$name %in% doges, "square", "circle")
   component <- components(marriage_graph)$membership
@@ -578,6 +594,9 @@ Figure \ref{fig:casenuove.graphs}, which uses the Kamada-Kawai layout algorithm 
 
 Several features emerge from the figure. First, not every \emph{ducali} family occupies a central position in the network. Second, the effects of the alleged \emph{curti} conspiracy are clearly visible: no gold squares appear in the first three graphs, i.e., between 1400 and 1575, since all doges were from  \emph{curti} families. Third, these same three networks display remarkably similar structural properties, suggesting a prolonged period of stability.  By contrast, the last window departs from this pattern. Whereas  the  1500--1575 network appears densely interwoven, with most families embedded in a compact core, in 1550--1625 the network is noticeably looser, with a growing number of families outside the densely connected core. 
 Finally, there is little visual evidence of clear factionalization. In none of the snapshots do either the  \emph{grandi  curti} or the \emph{longhi} families form internally cohesive clusters that exclude the rest of the patriciate. Although peripheral positions are almost always occupied by smaller \emph{curti} families (gray nodes), neither the \emph{grandi curti} nor the \emph{longhi} consistently dominate the most central positions in the network or form distinct clusters separated from one another.
+
+% ssec:exploration is kept because the response letter refers to it
+\subsection{Did the most central families obtain the dogeship?}\label{ssec:central.families}\label{ssec:exploration}
 
  <<casenuove.betweenness, echo=F, warning=F, fig.cap=paste0("Betweenness centrality by rank across the ", length(graph_list), " overlapping periods. Node colors are as in Figure~\\ref{fig:casenuove.graphs}."), out.width="50%", fig.show="hold", fig.height=5.75, fig.pos="h!tb">>=
 # initial_year <- INITIAL_YEAR_OVERVIEW   # no longer defined: the overview starts with the study period
@@ -656,9 +675,9 @@ The corresponding network shows that, alongside several lower-ranked families, t
 These were the  Contarini, a \emph{longhi} family  (Francesco Contarini was elected in 1623) and the Priuli and Donato, both \emph{grandi curti}, (whose members Antonio Priuli and Nicolò Donato were both elected in 1618).
 The  Bembo, a \emph{longhi} also among the ten with the highest betweenness, had already produced a doge:  Giovanni Bembo was elected in 1615, succeeding Marcantonio Memmo, the \emph{longhi} doge whose election in 1612 ended the \emph{curti} monopoly.
 
-\parstart{exploratory.conclusions}{The exploratory analysis  so far suggests}  that the marriage network offers no straightforward explanation for the \emph{curti} monopoly. Ties between the \emph{longhi} and \emph{curti} were widespread, and central positions were shared across groups; moreover, the family with the highest betweenness only rarely secured the dogeship. Nor can the monopoly be explained by marriage reach alone: the \emph{longhi} had more distinct marriage ties per family than the \emph{grandi curti} in every window, yet remained excluded from the dogeship until 1612. Only in the final window, which includes the end of the monopoly, does betweenness align more closely with dogal success, a change we revisit in Section~\ref{ssec:brokerage}. The following sections examine whether other features of the network help explain the monopoly and its eventual decline.
+\parstart{exploratory.conclusions}{The analysis so far suggests}  that the marriage network offers no straightforward explanation for the \emph{curti} monopoly. Ties between the \emph{longhi} and \emph{curti} were widespread, and central positions were shared across groups; moreover, the family with the highest betweenness only rarely secured the dogeship. Nor can the monopoly be explained by marriage reach alone: the \emph{longhi} had more distinct marriage ties per family than the \emph{grandi curti} in every window, yet remained excluded from the dogeship until 1612. Only in the final window, which includes the end of the monopoly, does betweenness align more closely with dogal success, a change we revisit in Section~\ref{ssec:brokerage}. The next section examines whether other features of the network help explain the monopoly and its eventual decline.
 
-\section{Structural Evolution of the Venetian Marriage Network}
+\section{Structural Evolution of the Venetian Marriage Network}\label{sec:evolution}
 
 <<casenuove.cohesiveness.sequence, echo=F>>=
 FINAL_YEAR_EXPERIMENTS <- 1575
@@ -2151,7 +2170,7 @@ Most of them came from families with high betweenness, both \emph{longhi}, such 
 }
 Between the doges that followed, Erizzo and his successor Francesco Molin (1646) belonged to neither group, as had Ponte and Cicogna in the final decades of the monopoly, which shows that a phase in which the dogeship was not reserved to the two principal factions had been opened.
 
-\section{Conclusions and discussion}
+\section{Conclusions and discussion}\label{sec:conclusions}
 
 This study examined the evolution of the Venetian patrician marriage network over the two centuries of the \emph{curti} monopoly of the dogeship and the years immediately following its end. The objective of this study was to investigate the network characteristics associated with this prolonged monopoly and the structural changes accompanying its eventual disappearance, as captured by our two research questions. One might expect the end of the \emph{curti} monopoly to coincide with the emergence of a new and clearly distinct network configuration. Our results instead point to a more gradual process, in which the structural characteristics associated with the monopoly progressively weakened as the marriage network reorganized. This is consistent with the way marriage networks evolve. Because marriages depend not only on strategic choices but also on demographic opportunities, including the contemporaneous availability of suitable spouses across the patriciate, structural changes should not be expected to coincide precisely with political events. The end of the \emph{curti} monopoly in 1612 therefore marks only one stage in a broader reorganization of the marriage network that began earlier and continued well beyond that date.
 
