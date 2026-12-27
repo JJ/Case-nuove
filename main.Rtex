@@ -486,7 +486,7 @@ A further option would have been to infer the coalition's membership by combinin
 
 \section{A Divided Patriciate?}\label{sec:divided}
 
-The simplest explanation of the \emph{curti} monopoly is that the patriciate was split into opposing blocs, and that the \emph{grandi curti} and their allies prevailed by combining their social capital.
+\parstart{divided.patriciate}{The simplest explanation of the \emph{curti} monopoly} is that the patriciate was split into opposing blocs, and that the \emph{grandi curti} and their allies prevailed by combining their social capital.
 If so, the marriage network should show two features: factions that form separate groups, and a dogeship that goes to the families with the most central positions.
 Section~\ref{ssec:blocs} examines the first and Section~\ref{ssec:central.families} the second.
 
@@ -594,6 +594,7 @@ Figure \ref{fig:casenuove.graphs}, which uses the Kamada-Kawai layout algorithm 
 
 Several features emerge from the figure. First, not every \emph{ducali} family occupies a central position in the network. Second, the effects of the alleged \emph{curti} conspiracy are clearly visible: no gold squares appear in the first three graphs, i.e., between 1400 and 1575, since all doges were from  \emph{curti} families. Third, these same three networks display remarkably similar structural properties, suggesting a prolonged period of stability.  By contrast, the last window departs from this pattern. Whereas  the  1500--1575 network appears densely interwoven, with most families embedded in a compact core, in 1550--1625 the network is noticeably looser, with a growing number of families outside the densely connected core. 
 Finally, there is little visual evidence of clear factionalization. In none of the snapshots do either the  \emph{grandi  curti} or the \emph{longhi} families form internally cohesive clusters that exclude the rest of the patriciate. Although peripheral positions are almost always occupied by smaller \emph{curti} families (gray nodes), neither the \emph{grandi curti} nor the \emph{longhi} consistently dominate the most central positions in the network or form distinct clusters separated from one another.
+Section~\ref{ssec:cohesion} tests this formally, through the modularity of the network and the overlap between the families that each faction married into.
 
 % ssec:exploration is kept because the response letter refers to it
 \subsection{Did the most central families obtain the dogeship?}\label{ssec:central.families}\label{ssec:exploration}
