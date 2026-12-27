@@ -634,15 +634,24 @@ another structural-equivalence partition to each window, and comparing it with t
 curti labels, would show whether these factions occupy distinct positions in the marriage
 network at all, and whether that changes after 1550. The manuscript's own finding of near-zero
 modularity and assortativity suggests that they may not, which would change how the paper's
-results on faction-level cohesion should be read.   
+results on faction-level cohesion should be read.
 \end{point}
 
 \begin{reply}
-        We have added an additional structural temporal analysis, in order to prove structural equivalence between the two factions: a comparison of the sets of families they marry into with random models with the same size of degree;
-    this is the new Figure 6 % Please finally check if it stays the same.
-    The analysis proves that the set of \emph{grandi curti} and \emph{longhi} families marry into is not different to what would be expected from the simulated random
-    sets, although there is an interesting trend of increasing modularity by the end of the period, when it no longer seems to have an influence in which doge is elected since it's node-level properties which have the greatest
-    bearing on the outcome, as proved in the paper.
+We have added an analysis, based on the idea of structural equivalence, that
+tries to assess if the two factions occupy distinct positions in the marriage
+network.
+In each window, we identify the families outside both factions that each faction
+married into, and measure the overlap between the two sets.
+We then compare this overlap with that of random pairs of groups matched to the
+factions in size and degree profile, which shows whether the factions' marriage
+connections are more distinct than expected, and whether this changes over time,
+including after 1550.
+Unlike a blockmodel, which would group families without regard to their faction,
+this comparison addresses the position of the two factions directly.
+The results are shown in Figure~\ref{fig:casenuove.overlap} and discussed from
+the paragraph starting ``\ref{start:overlap.positions}...''
+(page~\pageref{par:overlap.positions}) onward.
 
     As regards assortativity, its values are now read against degree-preserving
     rewirings of each network instead of against zero, and the changes in the
