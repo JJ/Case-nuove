@@ -1654,7 +1654,7 @@ min_transitivity_ratio <- round(min(transition_year_sorted$ratio), 1)
 max_transitivity_ratio <- round(max(transition_year_sorted$ratio), 1)
 @
 
-Section 4.1 showed that the \emph{grandi curti}’s proximity advantage was lost around mid-sixteenth-century. Changes in proximity, however, do not show whether the network’s organization also changed. We therefore examine whether marriage ties formed closed groups and whether they followed factional lines. 
+Section \ref{ssec:cohesion} showed that the \emph{grandi curti}’s proximity advantage was lost around mid-sixteenth-century. Changes in proximity, however, do not show whether the network’s organization also changed. We therefore examine whether marriage ties formed closed groups and whether they followed factional lines. 
 
 \parstart{closure.density}{Our first measure of closure is global transitivity} defined as the share of connected triads of families that form closed triangles. Transitivity rises until  \Sexpr{max_transitivity_year}, but edge density---the ratio between observed and possible marriage ties---rises faster. Closure is therefore better assessed relative to density. Figure~\ref{fig:casenuove.transitivity.density} plots the ratio of observed transitivity to edge density. In a random network with the same number of families and ties, expected global transitivity is approximately equal to edge density. Thus, a ratio of observed transitivity to edge density near 1 matches the random expectation, while a ratio above 1 indicates excess transitivity. 
 
