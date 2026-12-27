@@ -1654,7 +1654,7 @@ min_transitivity_ratio <- round(min(transition_year_sorted$ratio), 1)
 max_transitivity_ratio <- round(max(transition_year_sorted$ratio), 1)
 @
 
-Section \ref{ssec:cohesion} showed that the \emph{grandi curti}’s proximity advantage was lost around mid-sixteenth-century. Changes in proximity, however, do not show whether the network’s organization also changed. We therefore examine whether marriage ties formed closed groups and whether they followed factional lines. 
+Section \ref{ssec:cohesion} showed that the \emph{grandi curti}’s proximity advantage was lost around mid-sixteenth-century. Changes in proximity, however, do not reflect changes in the network’s organization. We therefore examine whether marriage ties formed closed groups and whether they followed factional lines. 
 
 \parstart{closure.density}{Our first measure of closure is global transitivity} defined as the share of connected triads of families that form closed triangles. Transitivity rises until  \Sexpr{max_transitivity_year}, but edge density---the ratio between observed and possible marriage ties---rises faster. Closure is therefore better assessed relative to density. Figure~\ref{fig:casenuove.transitivity.density} plots the ratio of observed transitivity to edge density. In a random network with the same number of families and ties, expected global transitivity is approximately equal to edge density. Thus, a ratio of observed transitivity to edge density near 1 matches the random expectation, while a ratio above 1 indicates excess transitivity. 
 
@@ -1769,7 +1769,7 @@ cor_pre <- cor.test(pre_period$assortativity_congiurati, pre_period$assortativit
 @
 
 \parstart{assortativity.definition}{To examine how marriage ties} connected patrician families within and across factional lines, Figure~\ref{fig:casenuove.assortativity.merged} reports two kinds of measures: intra-faction assortativity coefficients \citep{newman2003mixing} for the \emph{grandi curti} (red) and the \emph{longhi} (gold) in the top panel, and a \emph{longhi}–\emph{grandi curti} preference index in the bottom panel. For each assortativity coefficient, the patriciate is divided into members of the faction under consideration and all other families. The coefficient measures assortative mixing across these two categories: positive values indicate more ties within the categories than expected given their degree-weighted proportions, while negative values indicate fewer. 
-Assortativity, however, does not tell us whether, when marrying outside their faction, the \emph{longhi} favored the \emph{grandi curti} over other patrician families. To examine this, we define a \emph{longhi}--\emph{grandi curti} preference index (orange),
+Assortativity, however, does not tell us if, when marrying outside their faction, the \emph{longhi} favored the \emph{grandi curti} over other patrician families. To examine this, we define a \emph{longhi}--\emph{grandi curti} preference index (orange),
 \[
 \text{preference} = \frac{\text{ties}(\text{longhi}, \text{grandi curti})}{\text{ties}(\text{longhi}, \text{non-longhi})} - \frac{\sum_{\text{family} \in \text{grandi curti}} \text{degree}(\text{family})}{\sum_{\text{family} \notin \text{longhi}} \text{degree}(\text{family})},
 \]
