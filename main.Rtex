@@ -331,15 +331,16 @@ Marriage thus played a crucial role in the political and social management of th
 \subsection{Closure, brokerage and electoral coalitions}\label{ssec:theory}
 
 \parstart{theory.closure}{Electing a doge required a broad coalition}, since the electoral committees were drawn by lot and the final ballot demanded a qualified majority \citep{molinari2020republic}.
-Keeping a rival group from the office required sustaining such coalitions from one election to the next.
-The structure of the Venetian marriage network can favor this in two ways.\begin{itemize}
+Each election required assembling this coalition anew, from the alliances available at the time.
+The structure of a social network such as the Venetian marriage network can favor this in two ways.\begin{itemize}
 \item The first is closure: when families related by marriage also share other in-laws, each of them can count on the others to honor their commitments, since a family that withdraws its support answers to all of them \citep{coleman1988social}.
-In a closed network, a coalition is thus easier to hold together, and the group that is closest to the other families is better placed to gather the votes it needs and to leave its rivals short of a majority.
+In a closed network, a coalition is thus easier to assemble whenever an election is called, and the families that are closest to the others are better placed to gather the votes they need and to leave their rivals short of a majority.
 \item The second is brokerage: when the network contains groups of families with few ties between them, a majority has to be assembled across structural holes, and the families that bridge them can turn that position to their own advantage \citep{burt1992structural}.
 With in-laws in several of these groups, such a family can gather support for its own candidate from all of them, while its rivals depend on the votes of their own group.
 \end{itemize}
 
-Closure therefore favors the candidates of a cohesive coalition, and brokerage those of the families that can draw support from several groups.
+Closure therefore favors the candidates of the families closest to the rest of the patriciate, and brokerage those of the families that can draw support from several groups.
+Since marriage ties outlast any single election, the same families can be favored repeatedly while coalitions change from one election to the next.
 
 
 \section{Data and methods}

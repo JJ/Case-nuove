@@ -230,6 +230,23 @@ size or marriage volume and no null model, so the simpler interpretation could b
 differences between factions may just reflect demography.
 \end{point}
 
+\begin{reply}
+  We thank the reviewer for this summary, which has guided much of the revision. We address its two problems here in general terms; family size and null models are discussed in detail in the replies to \ref{rev2:distances}--\ref{rev2:ergm}.
+  % PENDING: also point to the reply to \ref{rev2:theory} once it covers the theoretical argument.
+  \begin{itemize}
+    \item Regarding the theoretical development, the new Section~\ref{ssec:theory} sets out how closure and brokerage, in the sense of Coleman (1988) and Burt (1992), can each favor the formation of the broad coalitions that the election of a doge required. This is explained in the paragraph starting ``\ref{start:theory.closure}...'' (page~\pageref{par:theory.closure}).
+    % PENDING: once the paragraph on expectations is in Section 2.3:
+    % It provides the framework for the analysis in Sections~\ref{sec:divided} and~\ref{sec:evolution}.
+    % PENDING: add the anchors of the remaining paragraphs of Section 2.3 (Florence, brokerage within the electoral rules, expectations) if they are included.
+    \item Regarding the level of analysis, betweenness is now discussed at the family level both during the monopoly, in the paragraph starting ``\ref{start:betweenness.factions}...'' (page~\pageref{par:betweenness.factions}), and around its end, in the paragraph starting ``\ref{start:brokers.stability}...'' (page~\pageref{par:brokers.stability}).
+    % PENDING: make live once the figure and paragraph on the doges' families are in the paper.
+    % The position of the family of each elected doge, before and after the end of the monopoly, is compared using the same measures in the paragraph starting ``\ref{start:doges.rank}...'' (page~\pageref{par:doges.rank}).
+    \item Regarding family size and marriage volume, all measures are now computed on a network in which repeated marriages between two families count once, as stated in the paragraph starting ``\ref{start:binary.network}...'' (page~\pageref{par:binary.network}). The relationship between the number of marriage ties and centrality is reported in Table~\ref{tab:casenuove.family.size} and discussed in the paragraph starting ``\ref{start:family.size}...'' (page~\pageref{par:family.size}).
+    \item Regarding null models, closeness, path lengths, community structure, the overlap between the marriage partners of the two factions, and assortativity are now compared with random reference distributions suited to each measure, and transitivity is read relative to edge density. The role of the contraction of the network, which is the demographic explanation closest to our results, is examined in footnote~\ref{fn:network.size}.
+    % PENDING: betweenness is the one measure without a null model in the paper (size-matched one available in data/faction-size-null-bands.csv).
+  \end{itemize}
+\end{reply}
+
 \begin{point}
   \label{rev2:closeness}
 Third, consecutive windows share
@@ -285,7 +302,9 @@ out with the data they already hold.
   ``\ref{start:brokers.stability}...'' (page~\pageref{par:brokers.stability}).
 \end{reply}
 
-\begin{point} 1. The theoretical argument needs building, and the two halves of the story sit at different
+\begin{point}
+  \label{rev2:theory}
+1. The theoretical argument needs building, and the two halves of the story sit at different
 levels of analysis.
 
 The title, abstract and highlights frame the paper as a passage from cohesion and closure to
@@ -436,6 +455,7 @@ degrees imply;
 \end{reply}
 
 \begin{point}
+  \label{rev2:ergm}
 ... and (c) consider also an ERGM or a weighted stochastic block model per
 window, with faction homophily and family size as terms. This step would also help separate the
 demographic explanation the authors raise in Section 5 (restricted marriage after 1550) from
