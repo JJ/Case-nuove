@@ -130,7 +130,7 @@ Section~\ref{sec:evolution} then examines which other features of the network ac
 The choice to extend the analysis across five hundred years also deserves some scrutiny. The stated research question concerns a phenomenon that runs from 1382 to roughly 1612. Extending the time horizon well beyond that period is not obviously justified by the puzzle, and it carries a real analytical cost: very long time horizons almost structurally favor findings of gradual continuity, smoothing over precisely the kind of historically significant ruptures that would make the analysis interesting. \end{point}
 
 \begin{reply}
- IN THE FIGURES SOMETIMES WE STOP AT 1625 AND SOMETIMES AT 1650. DO WE NEED THE LAST PART?
+We have now standardized the time frame across all analyses to \Sexpr{FIRST_YEAR_UNDER_STUDY}--\Sexpr{LAST_YEAR_UNDER_STUDY} as explained in the paragraph beginning ``\parstart{study.period}'' at page ~\pageref{study.period}. Records beyond that interval are dropped.
 \end{reply}
 
 \begin{point}
@@ -632,7 +632,6 @@ The reorganization of the marriage network unfolded against the backdrop of the 
     We thank the reviewer for pointing out inconsistencies in our use of the labels \emph{curti} and \emph{grandi curti}. We have replaced ``\emph{grandi curti} monopoly'' with ``\emph{curti} monopoly'' throughout the paper. We have also added an explicit comparison between the \emph{grandi curti} and the \emph{ducali} families in the paragraph starting as ``\ref{start:ducali}\dots'' at page~\pageref{par:ducali}.
     
     Section~3 (Data and Methods), now includes a passage which clarifies our terminology and choices, starting as ``\ref{start:set-factions}\dots'' (page~\pageref{par:set-factions}).
-
     The outcome is now also discussed as an exclusion of the \emph{longhi} in the exploratory analysis, in the paragraphs starting ``\ref{start:betweenness.distribution}...'' (page~\pageref{par:betweenness.distribution}) and ``\ref{start:betweenness.factions}...'' (page~\pageref{par:betweenness.factions}).
 % SUGGESTION: replaces the paragraph above
 % The outcome is now also discussed as an exclusion of the \emph{longhi} in Section~\ref{ssec:central.families}, in the paragraphs starting ``\ref{start:betweenness.distribution}...'' (page~\pageref{par:betweenness.distribution}) and ``\ref{start:betweenness.factions}...'' (page~\pageref{par:betweenness.factions}).
@@ -660,17 +659,11 @@ results on faction-level cohesion should be read.
 \end{point}
 
 \begin{reply}
-We have added an analysis, based on the idea of structural equivalence, that
-tries to assess if the two factions occupy distinct positions in the marriage
-network.
-In each window, we identify the families outside both factions that each faction
-married into, and measure the overlap between the two sets.
-We then compare this overlap with that of random pairs of groups matched to the
-factions in size and degree profile, which shows whether the factions' marriage
-connections are more distinct than expected, and whether this changes over time,
-including after 1550.
-Unlike a blockmodel, which would group families without regard to their faction,
-this comparison addresses the position of the two factions directly.
+We have added an analysis, based on the idea of structural equivalence, that tries to assess if the two factions occupy distinct positions in the marriage network.
+In each window, we identify the families outside both factions that each faction married into, and measure the overlap between the two sets.
+We then compare this overlap with that of random pairs of groups matched to the factions in size and degree profile, which shows whether the factions' marriage
+connections are more distinct than expected, and whether this changes over time, including after 1550.
+Unlike a blockmodel, which would group families without regard to their faction, this comparison addresses the position of the two factions directly.
 The results are shown in Figure~\ref{fig:casenuove.overlap} and discussed from
 the paragraph starting ``\ref{start:overlap.positions}...''
 (page~\pageref{par:overlap.positions}) onward.
@@ -703,11 +696,10 @@ should each be labelled weighted or binary.
 \begin{reply}
   All distances are now binary, as
   explained in the response to \ref{rev2:distances}: two families connected by
-  marriage are at distance 1. This is now stated in the paper where path lengths
-  are introduced, and path lengths, closeness and betweenness are all computed on
-  these distances, so that a closeness of 0.5 corresponds to about two steps.
-  Edge density and global transitivity used in Section~\ref{ssec:reorganization}, are computed on the
-  binary network, as now stated in the paragraph starting
+  marriage are at distance 1. Path lengths, closeness and betweenness are all computed on
+  these basis, so  a closeness of 0.5 corresponds to about two steps.
+  Edge density and global transitivity used in Section~\ref{ssec:reorganization}  are also computed on the
+  binary network. These definitions are stated in the paragraph starting
   ``\ref{start:binary.network}...'' (page~\pageref{par:binary.network}).
   We no longer use average constraint, since the transitivity/edge density ratio
   reflect the same network feature much better.
@@ -727,15 +719,8 @@ use, and report the communities found and how they map onto factions.
   We thank the reviewer for this suggestion. We have rewritten this
   paragraph. In each window, we now maximize modularity with the Leiden
   algorithm and compare the result with the same procedure applied to 50
-  degree-preserving randomizations of each network, reporting the $z$-score of
-  the observed modularity with respect to them. Locating a single change in the
-  mean of this series by least squares, we find no community structure beyond
-  what the number of marriage partners of each family implies until the window
-  ending around 1605; from then on, a weak but consistent community structure
-  appears, although the difference in modularity with respect to the randomized
-  networks remains small (below 0.02).
-
-  These changes have been introduced in the paper in the paragraph
+  degree-preserving randomizations of each network, reporting the $z$-score of the observed modularity with respect to them. Locating a single change in the mean of this series by least squares, we find no community structure beyond what the number of marriage partners of each family implies until the window ending around 1605; from then on, a weak but consistent community structure   appears, although the difference in modularity with respect to the randomized   networks remains small (below 0.02).
+These changes have been introduced in the paper in the paragraph
   starting ``\ref{start:modularity.null}...'' (page~\pageref{par:modularity.null}).
   \end{reply}
 
