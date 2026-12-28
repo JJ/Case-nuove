@@ -689,7 +689,7 @@ family_size_overview <- family_size_scaling %>% filter(year %in% overview_window
 family_size_table <- rbind(
   cbind(paste0(family_size_overview$year - DEPTH_IN_YEARS, "--", family_size_overview$year),
         sapply(family_size_columns, function(column) format_family_size(column, family_size_overview[[column]]))),
-  c(paste0("Range, all ", nrow(family_size_scaling), " windows"),
+  c(paste0("Range over all windows"),
     sapply(family_size_columns, function(column)
       paste(format_family_size(column, range(family_size_scaling[[column]])), collapse = "--")))
 )
@@ -2212,7 +2212,6 @@ In fact, the transition appears to have begun even before the formal end of the 
 \parstart{doges.after.donato}{The succession of doges following Leonardo Donato's election} further illustrates this shift.
 Most came from families with high betweenness, including both the \emph{longhi} Bembo, Contarini and Cornaro (Corner), and the \emph{grandi curti} Donato and Priuli.\footnote{Two exceptions were Marcantonio Memmo, elected in 1612, and Francesco Erizzo, elected in 1631, whose families had low betweenness. Their elections reflected their distinguished service in the administration of the \emph{Terraferma} and in the Republic's highest offices: Memmo received 39 of 41 votes and Erizzo 40 of 41, and each was elected on the first ballot \citep[p.~408 and p.~458]{damosto1966dogi}.}
 
-Between the doges that followed, Erizzo and his successor Francesco Molin (1646) belonged to neither group, as had Ponte and Cicogna in the final decades of the monopoly, which shows that a phase in which the dogeship was not reserved to the two principal factions had been opened.
 
 \section{Conclusions and discussion}\label{sec:conclusions}
 
