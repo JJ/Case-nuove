@@ -332,15 +332,37 @@ Marriage thus played a crucial role in the political and social management of th
 
 \parstart{theory.closure}{Electing a doge required a broad coalition}, since the electoral committees were drawn by lot and the final ballot demanded a qualified majority \citep{molinari2020republic}.
 Each election required assembling this coalition anew, from the alliances available at the time.
-The structure of a social network such as the Venetian marriage network can favor this in two ways.\begin{itemize}
-\item The first is closure: when families related by marriage also share other in-laws, each of them can count on the others to honor their commitments, since a family that withdraws its support answers to all of them \citep{coleman1988social}.
+The structure of the social network that links the families can favor this in two ways.\begin{itemize}
+\item The first is closure: when families tied to one another also share other ties, each of them can count on the others to honor their commitments, since a family that withdraws its support answers to all of them \citep{coleman1988social}.
 In a closed network, a coalition is thus easier to assemble whenever an election is called, and the families that are closest to the others are better placed to gather the votes they need and to leave their rivals short of a majority.
 \item The second is brokerage: when the network contains groups of families with few ties between them, a majority has to be assembled across structural holes, and the families that bridge them can turn that position to their own advantage \citep{burt1992structural}.
-With in-laws in several of these groups, such a family can gather support for its own candidate from all of them, while its rivals depend on the votes of their own group.
+With ties to several of these groups, such a family can gather support for its own candidate from all of them, while its rivals depend on the votes of their own group.
 \end{itemize}
 
-Closure therefore favors the candidates of the families closest to the rest of the patriciate, and brokerage those of the families that can draw support from several groups.
-Since marriage ties outlast any single election, the same families can be favored repeatedly while coalitions change from one election to the next.
+Closure therefore makes broad coalitions easier to assemble, and brokerage favors the families that can draw support from several groups.
+Since these ties outlast any single election, the same families can be favored repeatedly while coalitions change from one election to the next.
+
+\parstart{theory.florence}{Whether closure helps or hinders} those who seek power depends on the institutions under which they compete, as a comparison with Florence shows.
+There, dense intermarriage among the oligarchs slowed their mobilization, since each family had to weigh the claims of many allies of equal standing, while the Medici gathered support for themselves from the center of a sparse network of followers \citep[pp.~1278--1279]{10.2307/2781822}.
+Florentine factional struggle rewarded the family that could mobilize its followers fastest; Venetian elections rewarded, in general, the candidate acceptable to the largest number of families.\footnote{\ According to \citet{molinari2020republic}, in some cases a minority faction could also gather support for its candidate, so that individual elections could depart from this general pattern.}
+The many overlapping ties that slowed the Florentine oligarchs could thus favor a Venetian candidate, by placing his family at a short distance from most of the possible electors.
+The same network structure can be a liability under one set of rules and an asset under another.
+
+\parstart{theory.analysis}{In a social network that is closed as a whole}, both the \emph{longhi} and the \emph{grandi curti} could in principle assemble the coalition needed to elect a doge.
+The long exclusion of the \emph{longhi} therefore directs our attention to the differences between the two factions within that network.
+In a closed network, a group can owe its advantage to its position in three ways:\begin{itemize}
+\item Proximity: a group whose members are at a short distance from the other families can reach them through few intermediaries \citep{freeman1979}, and thus find support in whichever electoral committee is drawn; even a small advantage of this kind would be present at every election.
+\item Separation, the other face of proximity: a group whose members are tied mostly to one another forms a cohesive subgroup \citep[ch.~7]{wasserman1994} that can count on their votes at every election, and prevails if it is large enough to reach a qualified majority, or to deny it to others \citep{molinari2020republic}.
+\item Intermediation: a group whose members occupy the positions that connect the other families \citep{betweenness,gould1989structures} can influence which coalitions are formed, and turn them in favor of its own candidates; this mediation power has also been examined in papal elections \citep{SODA2025215}.
+\end{itemize}
+
+These advantages last as long as the structure that sustains them.
+When closure weakens, fewer commitments are backed by shared ties, and the families that bridge the different parts of the network gain importance.
+The rules for electing the doge, introduced in 1268 and in force until the fall of the Republic in 1797 \citep{molinari2020republic}, remained essentially the same throughout the period we study, which makes the evolution of the network the natural place to look for the end of the monopoly.
+
+Among the ties that linked Venetian families, marriages are the ones for which systematic records are available over the whole period.
+We therefore use the network they form, described in Section~\ref{ssec:construction}, to examine which of these mechanisms accompanied the monopoly and its end.
+Path lengths and closeness capture proximity and separation, together with the tendency of each faction to marry within itself, and betweenness captures intermediation.
 
 
 \section{Data and methods}
