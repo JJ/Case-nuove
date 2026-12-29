@@ -137,10 +137,9 @@ This problem is compounded by the 75-year moving windows, which are wide enough 
 \end{point}
 
 \begin{reply}
-    I WOULDN'T DEFINE VENICE AS VOLATILE
-    % PENDING: possible reply, once the figure and paragraph on the doges' families are in the paper.
-    % The length of the window follows the duration that the historical literature attributes to marriage ties, about three generations.
-    % To examine whether it could be hiding faster changes, the position of the doges' families before each election has also been computed with windows of 25 and 50 years, as described in the paragraph starting ``\ref{start:doges.rank}...'' (page~\pageref{par:doges.rank}).
+    % I WOULDN'T DEFINE VENICE AS VOLATILE
+    The length of the window follows the duration that the historical literature attributes to marriage ties, about three generations.
+    Shorter windows of 50 and 25 years are now also used to examine the position of the doges' families before each election, in footnote~\ref{fn:shorter.windows} (page~\pageref{fn:shorter.windows}).
 \end{reply}
 
 \begin{point}
@@ -578,14 +577,14 @@ to argue that Priuli, Donà and Bembo held top betweenness when they won the dog
 matched to a network built only from marriages before the election date.\end{point}
 
 
-% PENDING (R2 point 4): make live once the figure and paragraph on the doges' families are in the paper
-% (anchors to create there: \parstart{doges.rank} and Figure casenuove.doges.rank).
-% \begin{reply}
-%   We thank the reviewer for this suggestion.
-%   Each election is now matched to a network built only from the marriages celebrated before the year of the election, so that marriages attracted by the office do not count.
-%   The position of the doge's family in these networks is shown in Figure~\ref{fig:casenuove.doges.rank} and discussed in the paragraph starting ``\ref{start:doges.rank}...'' (page~\pageref{par:doges.rank}), where the analysis is also repeated with windows of 25 and 50 years.
-%   % STILL OPEN: decaying weights, and 25/50-year windows for the other main results. Only the doges' families have been checked with these windows here.
-% \end{reply}
+\begin{reply}
+  We thank the reviewer for this suggestion, which we have followed in the new Section~\ref{ssec:doges.centrality}.
+  Each election held before that of Leonardo Donato is matched there to a network built only from the marriages celebrated before the year of the election, so that the position of the family precedes the office.
+  This is described in the paragraph starting ``\ref{start:doges.monopoly}...'' (page~\pageref{par:doges.monopoly}).
+  The analysis is repeated with windows of 50 and 25 years in footnote~\ref{fn:shorter.windows} (page~\pageref{fn:shorter.windows}).
+  % PENDING (AFTERMATH): the elections from Donato's onwards (Priuli, Bembo), in Section 5.3.
+  % PENDING: decaying weights, and 25/50-year windows for the other main results.
+\end{reply}
 
 \begin{point} 
 5. The link between network position and doge elections.
@@ -609,7 +608,12 @@ ending in 1545 and 1606.
 
 
 \begin{reply}
-  We thank the reviewer for this comment. The case of Leonardo Donato is now
+  We thank the reviewer for this comment.
+  Following this suggestion, the new Section~\ref{ssec:doges.centrality} examines the position of the winning family in the network previous to each election held before that of Leonardo Donato.
+  Table~\ref{tab:casenuove.doges.monopoly} summarizes the rank and percentile of these families among all the families in the network, for betweenness and closeness, as well as for the variant of betweenness that takes marriages within the family into account.
+  The results are discussed in the paragraph starting ``\ref{start:doges.monopoly.position}...'' (page~\pageref{par:doges.monopoly.position}).
+
+  The case of Leonardo Donato is now
   discussed in the Conclusions, in the paragraph starting
   ``\ref{start:ten}...''
   (page~\pageref{par:ten}), which takes into account the position
@@ -626,10 +630,8 @@ ending in 1545 and 1606.
   ``\ref{start:doges.profile}...''
   (page~\pageref{par:doges.profile}).
 
-  % PENDING: make live together with the reply to point 4, once the figure and paragraph are in the paper.
-  % Following the reviewer's suggestion, for every election we now compute the percentile of the winning family in closeness and betweenness in the network previous to the election, both among the Forty Families and among all families.
-  % These percentiles are compared with those of families drawn at random from the same pool, and the elections before and after 1606 and 1612 are compared by means of a permutation test.
-  % The percentiles for all elections, including those of the Donato family in 1545 and 1606, are plotted in Figure~\ref{fig:casenuove.doges.rank} and discussed in the paragraph starting ``\ref{start:doges.rank}...'' (page~\pageref{par:doges.rank}).
+  % PENDING (AFTERMATH): comparison with the elections from Donato's onwards, plot of all the elections, position of the Donato family in 1545 and 1606,
+  % and, if they enter the paper, the comparison with families drawn at random and the permutation test.
 \end{reply}
 
 \begin{point}
@@ -713,6 +715,12 @@ Network construction and measures
 1. Say how marriages between branches of the same family are treated. Merelo and
 Molinari (2024) show these intra-family links matter; dropping or keeping self-loops
 changes degree, constraint and transitivity.\end{point}
+
+\begin{reply}
+  We thank the reviewer for this suggestion.
+  The treatment of these marriages is now stated in the paragraph starting ``\ref{start:internal.marriages}...'' (page~\pageref{par:internal.marriages}): the binary network leaves them out, and they are taken into account when examining brokerage.
+  For this we use the measure proposed by Merelo and Molinari (2024), described in the paragraph starting ``\ref{start:doges.monopoly}...'' (page~\pageref{par:doges.monopoly}) and reported next to betweenness in Table~\ref{tab:casenuove.doges.monopoly}.
+\end{reply}
 
 \begin{point}
 2. State which measures use weights and how. Path lengths use 1/weight (p. 22), giving
