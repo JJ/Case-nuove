@@ -710,7 +710,105 @@ The corresponding network shows that, alongside several lower-ranked families, t
 These were the  Contarini, a \emph{longhi} family  whose member Francesco Contarini was elected doge in 1623, and the Priuli and Donato, both \emph{grandi curti}, whose members Antonio Priuli and Nicolò Donato were elected in separate elections in 1618.
 The  Bembo, another \emph{longhi} family  among the ten with the highest betweenness, had already produced a doge:  Giovanni Bembo was elected in 1615, succeeding Marcantonio Memmo, the \emph{longhi} doge whose election in 1612 ended the \emph{curti} monopoly.
 
-\parstart{exploratory.conclusions}{The analysis so far suggests}  that the marriage network offers no straightforward explanation for the \emph{curti} monopoly. Ties between the \emph{longhi} and \emph{curti} were widespread, and central positions were shared across groups; moreover, the family with the highest betweenness only rarely secured the dogeship. Nor can the monopoly be explained by the breadth of marriage connections alone: the \emph{longhi} had more distinct marriage ties per family than the \emph{grandi curti} in every window, yet remained excluded from the dogeship until 1612. Only in the final window, which includes the end of the monopoly, does betweenness align more closely with success in securing the dogeship, a change we revisit in Section~\ref{ssec:brokerage}. The next section examines whether other features of the network help explain the monopoly and its eventual decline.
+\subsection{Centrality of the families of the doges}\label{ssec:doges.centrality}
+
+<<casenuove.doges.monopoly, echo=F, message=F, warning=F>>=
+# Position of each doge's family among all families, in the network of the marriages celebrated
+# before his election. Early networks contain the marriages recorded since the study period began.
+DONATO_ELECTION_YEAR <- 1606   # Leonardo Donato, first doge of the high-brokerage period
+MOST_CENTRAL <- c(5, 10)
+SHORTER_WINDOWS <- c(50, 25)
+doge_measure_labels <- c(betweenness = "Betweenness", DNSLbetweenness = "DNSLbetweenness",
+                         closeness = "Closeness")
+
+# DNSLbetweenness, adapted from the package dupNodes (GPL-3), not available in Overleaf: families
+# with internal marriages get a replica with the same ties, linked to the original
+DNSL_betweenness <- function(network, families_with_internal_marriages) {
+  replica_name <- function(families) paste0(families, "'")
+  ties <- as_edgelist(network)
+  ties <- data.frame(family = ties[, 1], partner = ties[, 2])
+  replicated_families <- ties %>%
+    filter(family %in% families_with_internal_marriages) %>% mutate(family = replica_name(family))
+  ties <- bind_rows(ties, replicated_families)
+  replicated_partners <- ties %>%
+    filter(partner %in% families_with_internal_marriages) %>% mutate(partner = replica_name(partner))
+  internal_ties <- data.frame(family = families_with_internal_marriages,
+                              partner = replica_name(families_with_internal_marriages))
+  expanded_network <- graph_from_data_frame(bind_rows(ties, replicated_partners, internal_ties),
+                                            directed = FALSE)
+  betweenness(expanded_network)[V(network)$name]
+}
+
+centrality_before_election <- function(election_year, window_years) {
+  previous_marriages <- noble_marriages %>%
+    filter(year >= FIRST_YEAR_UNDER_STUDY, year < election_year, year >= election_year - window_years) %>%
+    select(husband_familyname_std, wife_familyname_std)
+  previous_network <- simplify(graph_from_data_frame(previous_marriages, directed = FALSE))
+  network_parts <- components(previous_network)
+  previous_network <- induced_subgraph(
+    previous_network, which(network_parts$membership == which.max(network_parts$csize)))
+  internal_marriages <- previous_marriages %>% filter(husband_familyname_std == wife_familyname_std)
+  list(betweenness = betweenness(previous_network),
+       DNSLbetweenness = DNSL_betweenness(
+         previous_network, intersect(internal_marriages$husband_familyname_std, V(previous_network)$name)),
+       closeness = closeness(previous_network))
+}
+
+load("data/ducali_dogi_data.rda")
+# The election of 1400 has no previous marriages in the study period
+studied_elections <- ducali_dogi_data %>%
+  transmute(election_year = Year, family = Casata) %>%
+  filter(election_year > FIRST_YEAR_UNDER_STUDY, election_year < DONATO_ELECTION_YEAR) %>%
+  arrange(election_year)
+
+monopoly_doge_ranks <- bind_rows(lapply(c(DEPTH_IN_YEARS, SHORTER_WINDOWS), function(window_years) {
+  bind_rows(lapply(seq_len(nrow(studied_elections)), function(election) {
+    centrality <- centrality_before_election(studied_elections$election_year[election], window_years)
+    bind_rows(lapply(names(doge_measure_labels), function(measure_name) {
+      family_ranks <- rank(-centrality[[measure_name]])
+      doge_rank <- unname(family_ranks[studied_elections$family[election]])
+      data.frame(studied_elections[election, ], window_length = window_years, measure = measure_name,
+                 rank = doge_rank, percentile = 1 - (doge_rank - 0.5) / length(family_ranks),
+                 first_family = names(which.min(family_ranks)))
+    }))
+  }))
+}))
+monopoly_elections <- monopoly_doge_ranks %>%
+  filter(window_length == DEPTH_IN_YEARS, measure == "betweenness")
+elections_led_by_contarini <- sum(monopoly_elections$first_family == "Contarini")
+doges_among_most_central <- function(measure_name, window_years, most_central = MOST_CENTRAL[1]) {
+  sum(monopoly_doge_ranks$rank[monopoly_doge_ranks$measure == measure_name &
+                                 monopoly_doge_ranks$window_length == window_years] <= most_central)
+}
+
+monopoly_doge_table <- monopoly_doge_ranks %>%
+  filter(window_length == DEPTH_IN_YEARS) %>%
+  group_by(measure) %>%
+  summarise(among_first_5 = sum(rank <= MOST_CENTRAL[1]), among_first_10 = sum(rank <= MOST_CENTRAL[2]),
+            highest_rank = min(rank), median_rank = median(rank),
+            mean_percentile = sprintf("%.2f", mean(percentile)), .groups = "drop") %>%
+  arrange(match(measure, names(doge_measure_labels))) %>%
+  mutate(measure = doge_measure_labels[measure])
+kable(monopoly_doge_table, format = "latex", booktabs = TRUE, align = "lrrrrr",
+      col.names = c("Measure", "First 5", "First 10", "Highest", "Median", "Mean percentile"),
+      caption = "Position of the doges' families among all families during the study period, until the end of the monopoly. Percentiles go from 0 (least central family) to 1 (most central).") %>%
+  add_header_above(c(" " = 1, "Doges from the" = 2, "Rank of the doge's family" = 2, " " = 1)) %>%
+  kable_styling(font_size = 9, latex_options = "hold_position")
+@
+
+\parstart{doges.monopoly}{To place the doges within this hierarchy}, we examine the position that each doge's family occupied just before his election.
+We consider the doges of the study period who preceded Leonardo Donato; Section~\ref{ssec:brokerage} examines the elections from his onwards.
+For each of these \Sexpr{nrow(monopoly_elections)} elections, we build the network of the marriages celebrated in the previous \Sexpr{DEPTH_IN_YEARS} years, excluding the year of the election, so that the position of the family precedes the office.\footnote{For the elections held before \Sexpr{FIRST_YEAR_UNDER_STUDY + DEPTH_IN_YEARS}, the network contains the marriages celebrated since \Sexpr{FIRST_YEAR_UNDER_STUDY}, the first year of the study period. With windows of 50 and 25 years, the number of doges from the five families with the highest betweenness is \Sexpr{doges_among_most_central("betweenness", 50)} and \Sexpr{doges_among_most_central("betweenness", 25)}; for DNSLbetweenness it is \Sexpr{doges_among_most_central("DNSLbetweenness", 50)} and \Sexpr{doges_among_most_central("DNSLbetweenness", 25)}, and for closeness \Sexpr{doges_among_most_central("closeness", 50)} and \Sexpr{doges_among_most_central("closeness", 25)}.}
+Table~\ref{tab:casenuove.doges.monopoly} summarizes their rank among all the families in the network.
+Besides betweenness and closeness, it includes DNSLbetweenness \citep{merelo2024intra}, which takes marriages between branches of the same family into account: every family with such marriages receives a replica with the same ties, linked to the original, and betweenness is computed on the resulting network.
+
+\parstart{doges.monopoly.position}{These doges came from well-connected families}, above the average of the patriciate but below the top of the ranking.
+All of them belonged to families outside the five with the highest betweenness, whether or not marriages within the family are counted, and half of them to families ranked around the 40th place or lower.
+Closeness gives a similar picture, with somewhat higher positions.
+The Contarini, a \emph{longhi} family, had the highest betweenness before \Sexpr{elections_led_by_contarini} of these \Sexpr{nrow(monopoly_elections)} elections, but returned to the dogeship only in 1623.
+During the monopoly, therefore, brokerage was {\em not} decisive in winning the dogeship.
+
+\parstart{exploratory.conclusions}{The analysis so far suggests}  that the marriage network offers no straightforward explanation for the \emph{curti} monopoly. Ties between the \emph{longhi} and \emph{curti} were widespread, and central positions were shared across groups; moreover, the family with the highest betweenness never secured the dogeship during the monopoly. Nor can the monopoly be explained by the breadth of marriage connections alone: the \emph{longhi} had more distinct marriage ties per family than the \emph{grandi curti} in every window, yet remained excluded from the dogeship until 1612. Only in the final window, which includes the end of the monopoly, does betweenness align more closely with success in securing the dogeship, a change we revisit in Section~\ref{ssec:brokerage}. The next section examines whether other features of the network help explain the monopoly and its eventual decline.
 
 \section{Structural Evolution of the Venetian Marriage Network}\label{sec:evolution}
 
