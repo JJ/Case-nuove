@@ -124,12 +124,17 @@ The new Section~\ref{sec:divided} starts from the simplest explanation of the mo
 Section~\ref{ssec:blocs} examines whether the two factions formed separate groups, and Section~\ref{ssec:central.families} whether the dogeship went to the families with the most central positions.
 Section~\ref{sec:evolution} then examines which other features of the network accompanied the monopoly and its end.
     \end{reply}
-            
+
 \begin{point}
 The choice to extend the analysis across five hundred years also deserves some scrutiny. The stated research question concerns a phenomenon that runs from 1382 to roughly 1612. Extending the time horizon well beyond that period is not obviously justified by the puzzle, and it carries a real analytical cost: very long time horizons almost structurally favor findings of gradual continuity, smoothing over precisely the kind of historically significant ruptures that would make the analysis interesting. \end{point}
 
 \begin{reply}
 We have now standardized the time frame across all analyses to 1400--1650 as explained in the paragraph beginning ``\ref{start:study.period}'' at page ~\pageref{par:study.period}. Records beyond that interval are dropped.
+The only exception is the comparison of the families of the doges in
+Section~\ref{ssec:brokerage}, which uses a different division of the network and
+extends to 1700 to include enough elections, as explained in the paragraph
+starting ``\ref{start:doges.comparison}...''
+(page~\pageref{par:doges.comparison}).
 \end{reply}
 
 \begin{point}
@@ -570,7 +575,8 @@ showing they differ from zero.\end{point}
 \begin{point}
 4. Window length and temporal alignment.
 The 75-year window rests on a claim that marriage ties lasted three generations. The paper
-should show that the main results hold with 25- and 50-year windows and with a decayingweight specification, where older marriages count less.
+should show that the main results hold with 25- and 50-year windows and with a
+decaying weight specification, where older marriages count less.
 More serious is the alignment between networks and elections. The 1550 to 1625 window used
 to argue that Priuli, Donà and Bembo held top betweenness when they won the dogeship (1615,
 1618) includes marriages contracted after those elections. A newly ducal family is an attractive marriage partner, so position may follow office rather than precede it. Each election should be
@@ -582,11 +588,29 @@ matched to a network built only from marriages before the election date.\end{poi
   Each election held before that of Leonardo Donato is matched there to a network built only from the marriages celebrated before the year of the election, so that the position of the family precedes the office.
   This is described in the paragraph starting ``\ref{start:doges.monopoly}...'' (page~\pageref{par:doges.monopoly}).
   The analysis is repeated with windows of 50 and 25 years in footnote~\ref{fn:shorter.windows} (page~\pageref{fn:shorter.windows}).
-  % PENDING (AFTERMATH): the elections from Donato's onwards (Priuli, Bembo), in Section 5.3.
-  % PENDING: decaying weights, and 25/50-year windows for the other main results.
+  The elections since that of Leonardo Donato, including those of Priuli and
+  Bembo, follow the same procedure in Section~\ref{ssec:brokerage}, in the
+  paragraph starting ``\ref{start:doges.comparison}...''
+  (page~\pageref{par:doges.comparison}), which also gives the results with
+  windows of 50 and 25 years.
+
+In general, we use uniform 75-year windows for our social network analysis, following
+established practice in this area indicating that marriage ties remain
+\emph{remembered} for three generations, with generations pegged at 25 years. We
+intentionally do not introduce continuous time-decay weights.
+Although tie-decay functions are used in other longitudinal network contexts,
+there is no consensus on an appropriate functional form (e.g., linear,
+exponential, or stepped) or decay rate for historical marriage alliances, nor
+is there an independent empirical benchmark against which to calibrate or
+validate those parameters. Adding a decay function would therefore introduce
+additional, unanchored degrees of freedom while imposing a specific assumption
+of monotonic weakening. A
+uniform three-generation window provides a transparent, parsimonious step
+function anchored directly in the literature.
+% PENDING: 25/50-year windows for the other main results.
 \end{reply}
 
-\begin{point} 
+\begin{point}
 5. The link between network position and doge elections.
 The paper’s central claim concern who became doge. The evidence is a visual reading of Figures
 3 and 11 and a short narrative of the doges after 1606. Nineteen elections under the monopoly
@@ -613,14 +637,14 @@ ending in 1545 and 1606.
   Table~\ref{tab:casenuove.doges.monopoly} summarizes the rank and percentile of these families among all the families in the network, for betweenness and closeness, as well as for the variant of betweenness that takes marriages within the family into account.
   The results are discussed in the paragraph starting ``\ref{start:doges.monopoly.position}...'' (page~\pageref{par:doges.monopoly.position}).
 
-  The case of Leonardo Donato is now
-  discussed in the Conclusions, in the paragraph starting
-  ``\ref{start:ten}...''
-  (page~\pageref{par:ten}), which takes into account the position
-  that the family already occupied when Francesco Donato was elected in 1545,
-  and places the significance of the 1606 election in the period that it opens,
-  rather than in the position of the family. The fourth highlight follows the
-  same reading, as described in the response to \ref{rev2:historiography}.
+  Section~\ref{ssec:brokerage} compares these elections with those held since then.
+  Table~\ref{tab:casenuove.doges.comparison} includes the rank-based test between both periods, and Figure~\ref{fig:casenuove.doges.ranks} shows the rank of the family of the winner in every election, as the reviewer suggests.
+  The comparison is described in the paragraph starting ``\ref{start:doges.comparison}...'' (page~\pageref{par:doges.comparison}).
+  It focuses on betweenness, since that section deals with brokerage.
+
+  The case of Leonardo Donato is now discussed in the paragraph starting ``\ref{start:donato.position}...'' (page~\pageref{par:donato.position}), which gives the position of his family before the election of 1606 and, in a footnote, before that of 1545.
+  The significance of the 1606 election is placed in the period that it opens, also in the Conclusions, in the paragraph starting ``\ref{start:ten}...'' (page~\pageref{par:ten}).
+  The fourth highlight follows the same reading, as described in the response to \ref{rev2:historiography}.
 
   The doges elected after him are discussed in the paragraph starting
   ``\ref{start:doges.after.donato}...''
@@ -630,8 +654,6 @@ ending in 1545 and 1606.
   ``\ref{start:doges.profile}...''
   (page~\pageref{par:doges.profile}).
 
-  % PENDING (AFTERMATH): comparison with the elections from Donato's onwards, plot of all the elections, position of the Donato family in 1545 and 1606,
-  % and, if they enter the paper, the comparison with families drawn at random and the permutation test.
 \end{reply}
 
 \begin{point}
