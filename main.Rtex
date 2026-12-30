@@ -2349,6 +2349,12 @@ doge_ranks_in <- function(measure_name) {
 }
 brokerage_rank_correlation <- cor(doge_ranks_in("betweenness"), doge_ranks_in("DNSLbetweenness"), method = "spearman")
 
+# Rank in betweenness of the families of the doges elected in the given years
+betweenness_rank_before <- function(election_years) {
+  doge_ranks_in("betweenness")[all_doge_ranks$election_year[
+    all_doge_ranks$measure == "betweenness" & all_doge_ranks$window_length == DEPTH_IN_YEARS] %in% election_years]
+}
+
 # Brokerage only: closeness is in the table of the monopoly, casenuove.doges.monopoly
 brokerage_measures <- c("betweenness", "DNSLbetweenness")
 doge_comparison_table <- all_doge_ranks %>%
@@ -2401,7 +2407,11 @@ Table~\ref{tab:casenuove.doges.comparison} compares both periods, and Figure~\re
 The table also shows that the difference between the two periods is significant for both brokerage measures.\footnote{It is also significant with \Sexpr{MONOPOLY_END_YEAR}, the end of the monopoly, as the dividing year ($p = \Sexpr{sprintf("%.3f", shift_p_value("betweenness", MONOPOLY_END_YEAR))}$ for betweenness and $\Sexpr{sprintf("%.3f", shift_p_value("DNSLbetweenness", MONOPOLY_END_YEAR))}$ for DNSLbetweenness), and when only the doges elected after \Sexpr{LAST_YEAR_UNDER_STUDY} are compared with those before Donato ($p = \Sexpr{sprintf("%.3f", after_study_p_value("betweenness"))}$ and $\Sexpr{sprintf("%.3f", after_study_p_value("DNSLbetweenness"))}$). With windows of 50 and 25 years, the doges from the ten families with the highest betweenness are \Sexpr{doges_among_most_central("betweenness", 50, MOST_CENTRAL[2])} and \Sexpr{doges_among_most_central("betweenness", 25, MOST_CENTRAL[2])} of \Sexpr{nrow(monopoly_elections)} before Donato, and \Sexpr{later_doges_among_first("betweenness", 50)} and \Sexpr{later_doges_among_first("betweenness", 25)} of \Sexpr{nrow(later_betweenness)} from then.}
 These central families belonged to both the \emph{grandi curti} and the \emph{longhi}, which suggests that brokerage positions had become more relevant than factional affiliation alone.
 
-In fact, the transition appears to have begun even before the formal end of the monopoly. Leonardo Donato, who belonged to a family with high betweenness centrality at the time, was elected doge on January 10, 1606, six years before Marcantonio Memmo, whose election marked the return of the \emph{longhi}. Donato's election suggests that the growing electoral importance of highly connected brokerage families preceded the formal end of the exclusion of the \emph{longhi}.
+% SUGGESTED REPLACEMENT (block D) for the next paragraph, "In fact, the transition appears...":
+\parstart{donato.position}{This analysis supports the claim} that the new regime started before what historiography marked as the end of the monopoly, % we might want a reference here, even if we've mentioned it before
+with the election of Leonardo Donato on January 10, 1606, six years before that of Marcantonio Memmo, which marked the return of the \emph{longhi}.
+His family ranked \Sexpr{betweenness_rank_before(DONATO_ELECTION_YEAR)}th in betweenness at the time.\footnote{It held a similar position, \Sexpr{betweenness_rank_before(1545)}th, when Francesco Donato was elected in 1545.}
+What makes Donato's election significant is that it marks a change of regime: it was the first election in a new phase where families at the top of the ranking reached the dogeship repeatedly.
 
 \parstart{doges.after.donato}{The succession of doges following Leonardo Donato's election} further illustrates this shift.
 Most came from families with high betweenness, including both the \emph{longhi} Bembo, Contarini and Cornaro (Corner), and the \emph{grandi curti} Donato and Priuli.\footnote{Two exceptions were Marcantonio Memmo, elected in 1612, and Francesco Erizzo, elected in 1631, whose families had low betweenness. Their elections reflected their distinguished service in the administration of the \emph{Terraferma} and in the Republic's highest offices: Memmo received 39 of 41 votes and Erizzo 40 of 41, and each was elected on the first ballot \citep[p.~408 and p.~458]{damosto1966dogi}.}
