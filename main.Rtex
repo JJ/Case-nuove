@@ -2407,7 +2407,6 @@ Table~\ref{tab:casenuove.doges.comparison} compares both periods, and Figure~\re
 The table also shows that the difference between the two periods is significant for both brokerage measures.\footnote{It is also significant with \Sexpr{MONOPOLY_END_YEAR}, the end of the monopoly, as the dividing year ($p = \Sexpr{sprintf("%.3f", shift_p_value("betweenness", MONOPOLY_END_YEAR))}$ for betweenness and $\Sexpr{sprintf("%.3f", shift_p_value("DNSLbetweenness", MONOPOLY_END_YEAR))}$ for DNSLbetweenness), and when only the doges elected after \Sexpr{LAST_YEAR_UNDER_STUDY} are compared with those before Donato ($p = \Sexpr{sprintf("%.3f", after_study_p_value("betweenness"))}$ and $\Sexpr{sprintf("%.3f", after_study_p_value("DNSLbetweenness"))}$). With windows of 50 and 25 years, the doges from the ten families with the highest betweenness are \Sexpr{doges_among_most_central("betweenness", 50, MOST_CENTRAL[2])} and \Sexpr{doges_among_most_central("betweenness", 25, MOST_CENTRAL[2])} of \Sexpr{nrow(monopoly_elections)} before Donato, and \Sexpr{later_doges_among_first("betweenness", 50)} and \Sexpr{later_doges_among_first("betweenness", 25)} of \Sexpr{nrow(later_betweenness)} from then.}
 These central families belonged to both the \emph{grandi curti} and the \emph{longhi}, which suggests that brokerage positions had become more relevant than factional affiliation alone.
 
-% SUGGESTED REPLACEMENT (block D) for the next paragraph, "In fact, the transition appears...":
 \parstart{donato.position}{This analysis supports the claim} that the new regime started before what historiography marked as the end of the monopoly, % we might want a reference here, even if we've mentioned it before
 with the election of Leonardo Donato on January 10, 1606, six years before that of Marcantonio Memmo, which marked the return of the \emph{longhi}.
 His family ranked \Sexpr{betweenness_rank_before(DONATO_ELECTION_YEAR)}th in betweenness at the time.\footnote{It held a similar position, \Sexpr{betweenness_rank_before(1545)}th, when Francesco Donato was elected in 1545.}
@@ -2416,6 +2415,11 @@ What makes Donato's election significant is that it marks a change of regime: it
 \parstart{doges.after.donato}{The succession of doges following Leonardo Donato's election} further illustrates this shift.
 Most came from families with high betweenness, including both the \emph{longhi} Bembo, Contarini and Cornaro (Corner), and the \emph{grandi curti} Donato and Priuli.\footnote{Two exceptions were Marcantonio Memmo, elected in 1612, and Francesco Erizzo, elected in 1631, whose families had low betweenness. Their elections reflected their distinguished service in the administration of the \emph{Terraferma} and in the Republic's highest offices: Memmo received 39 of 41 votes and Erizzo 40 of 41, and each was elected on the first ballot \citep[p.~408 and p.~458]{damosto1966dogi}.}
 
+\parstart{contarini}{The Contarini offer the clearest example} of this new regime.
+They had the highest betweenness before \Sexpr{elections_led_by_contarini} of the \Sexpr{nrow(monopoly_elections)} elections that preceded Leonardo Donato's, and before the \Sexpr{sum(later_betweenness$first_family == "Contarini" & later_betweenness$election_year <= LAST_YEAR_UNDER_STUDY)} held between \Sexpr{DONATO_ELECTION_YEAR} and \Sexpr{LAST_YEAR_UNDER_STUDY}.
+From the same position in the network, they obtained no doge in the first period and two in the second, Francesco in 1623 and Nicolò in 1630, indicating a change of regime where brokerage mattered.
+In Florence, a similar position helped the Medici to establish lasting family rule \citep{10.2307/2781822}; in Venice, it gave access to an elective office that the Contarini shared with other leading families.
+Even in this new regime, the design of the electoral system (Section~\ref{institutions}) avoided the monopoly of a single family with the highest brokerage, spreading it over several high-betweenness families and even, in some cases, lower-ranking families.
 
 \section{Conclusions and discussion}\label{sec:conclusions}
 
@@ -2429,6 +2433,8 @@ Because historians have not identified stable, agreed lists of families belongin
 We therefore treat it as institutional context, without assuming that it caused the network reorganization.
 As the network became less cohesive, maintaining the traditional political equilibrium may have depended increasingly on bridging otherwise weakly connected parts of the marriage network.
 The growing prominence of high-betweenness families after the end of the monopoly suggests that brokerage became more important in forming successful electoral coalitions.
+% SUGGESTED REPLACEMENT for the next sentence, "Although the Donato family...":
+% The election of Leonardo Donato in 1606 is significant because it opens a period in which doges tended to come from families with high betweenness.
 Although the Donato family had already held the dogeship in 1545, when they occupied a similarly central position in a more closed marriage network, the election of Leonardo Donato in 1606 is  significant not because his family had become more central, but because it opens a period in which doges tended to come from families with high betweenness.
 This pattern is consistent with a growing political weight of brokerage positions around the formal end of the \emph{curti} monopoly in 1612, which marks one stage in a broader process rather than a discrete turning point.
 
