@@ -2292,11 +2292,6 @@ Rather than reflecting a transfer of influence from one faction to the other, th
 # Same measures as in casenuove.doges.monopoly, for the elections from Donato's to 1700. This comparison
 # goes past the study period, because only ten doges were elected between Donato and 1650
 LAST_ELECTION_YEAR <- 1700
-FIRST_SALE_OF_NOBILITY <- 1646
-# Families that bought their nobility stay in the network, but are left out of the ranking: with few
-# marriages, they would push all the older families towards the top
-accession_year <- suppressWarnings(as.integer(family_labels$Accession))
-new_families <- family_labels$Family[!is.na(accession_year) & accession_year >= FIRST_SALE_OF_NOBILITY]
 
 # ducali_dogi_data ends in 1656; the rest come from data.doges, which has one row per dogaressa
 load("data/doges.rda")
@@ -2311,8 +2306,7 @@ later_doge_ranks <- bind_rows(lapply(c(DEPTH_IN_YEARS, SHORTER_WINDOWS), functio
   bind_rows(lapply(seq_len(nrow(later_elections)), function(election) {
     centrality <- centrality_before_election(later_elections$election_year[election], window_years)
     bind_rows(lapply(names(doge_measure_labels), function(measure_name) {
-      measure_values <- centrality[[measure_name]]
-      family_ranks <- rank(-measure_values[!(names(measure_values) %in% new_families)])
+      family_ranks <- rank(-centrality[[measure_name]])
       doge_rank <- unname(family_ranks[later_elections$family[election]])
       data.frame(later_elections[election, ], window_length = window_years, measure = measure_name,
                  rank = doge_rank, percentile = 1 - (doge_rank - 0.5) / length(family_ranks),
@@ -2340,6 +2334,21 @@ shift_p_value <- function(measure_name, dividing_year = DONATO_ELECTION_YEAR, wi
               doge_ranks$percentile[doge_ranks$election_year >= dividing_year], exact = FALSE)$p.value
 }
 
+# Checks reported in the text: the end of the monopoly as dividing year, and only the doges elected
+# after the study period against those before Donato
+MONOPOLY_END_YEAR <- 1612
+after_study_p_value <- function(measure_name, window_years = DEPTH_IN_YEARS) {
+  doge_ranks <- all_doge_ranks %>% filter(measure == measure_name, window_length == window_years)
+  wilcox.test(doge_ranks$percentile[doge_ranks$election_year < DONATO_ELECTION_YEAR],
+              doge_ranks$percentile[doge_ranks$election_year > LAST_YEAR_UNDER_STUDY], exact = FALSE)$p.value
+}
+
+# For the caption of casenuove.doges.ranks: both measures list the elections in the same order
+doge_ranks_in <- function(measure_name) {
+  all_doge_ranks$rank[all_doge_ranks$measure == measure_name & all_doge_ranks$window_length == DEPTH_IN_YEARS]
+}
+brokerage_rank_correlation <- cor(doge_ranks_in("betweenness"), doge_ranks_in("DNSLbetweenness"), method = "spearman")
+
 # Brokerage only: closeness is in the table of the monopoly, casenuove.doges.monopoly
 brokerage_measures <- c("betweenness", "DNSLbetweenness")
 doge_comparison_table <- all_doge_ranks %>%
@@ -2359,7 +2368,7 @@ kable(doge_comparison_table, format = "latex", booktabs = TRUE, align = "llrrrrr
   kable_styling(font_size = 9, latex_options = "hold_position")
 @
 
-<<casenuove.doges.ranks, echo=F, message=F, warning=F, fig.cap=paste0("Rank in betweenness of the family of each doge for the ", DEPTH_IN_YEARS, "-year network before his election (logarithmic scale). The shaded area contains the top ten families; the dashed line marks the election of Leonardo Donato in 1606. Labels identify the families of the doges elected from then on."), fig.width=7, fig.height=3.8, fig.pos="h!tb">>=
+<<casenuove.doges.ranks, echo=F, message=F, warning=F, fig.cap=paste0("Rank in betweenness of the family of each doge for the ", DEPTH_IN_YEARS, "-year network before his election (logarithmic scale). The shaded area contains the top ten families; the dashed line marks the election of Leonardo Donato in 1606. Labels identify the families of the doges elected from then on. The ranks in DNSLbetweenness are very similar (Spearman correlation of ", sprintf("%.2f", brokerage_rank_correlation), "), and the shaded area contains the same doges."), fig.width=7, fig.height=3.8, fig.pos="h!tb">>=
 doge_positions <- all_doge_ranks %>%
   filter(window_length == DEPTH_IN_YEARS, measure == "betweenness") %>%
   mutate(group = case_when(family %in% longhi ~ "Longhi", family %in% grandi_curti ~ "Grandi curti",
@@ -2386,9 +2395,11 @@ ggplot(doge_positions, aes(x = election_year, y = rank)) +
   theme_minimal() + theme(legend.position = "bottom", panel.grid.minor = element_blank())
 @
 
-%This period included the return of the {\em longhi} to the office of doge; Marcantonio Memmo was elected in 1612, traditionally marked as the end of the {\em ducali} run. As representative of the {\em longhi}, it is an unusual election: the betweenness in this network snapshot is \Sexpr{round(closeness_snapshots[closeness_snapshots$family == "Memmo" & closeness_snapshots$year == 1625,]$betweenness,2)}, way below the median and placing the family among the lower-betweenness cluster at the lowest end of the axis. If it is remarkable, it is only because it is not part of the {\em grandi curti family}. However, from this analysis emerges other election that marks the regime change: that of Leonardo Donato in 1606. This family had a \Sexpr{round(closeness_snapshots[closeness_snapshots$family == "Donato" & closeness_snapshots$year == 1625,]$betweenness,2)} betweenness in the \Sexpr{DEPTH_IN_YEARS} network ending in 1625, and in fact it is the one with the second-highest betweenness, as shown in Figure~\ref{fig:casenuove.betweenness.evolution} (lower, but in fact this family has the highest {\em grandi curti} betweenness in the other period examined too).
-
-This interpretation is also consistent with the sequence of dogal elections following the end of the \emph{curti} monopoly. After 1612, the pattern of dogal elections is increasingly associated with families occupying the most prominent brokerage positions in the marriage network. Significantly, these families came from both the \emph{grandi curti} and the \emph{longhi}, suggesting that brokerage positions had become more relevant than factional affiliation alone. 
+\parstart{doges.comparison}{The sequence of dogal elections} is consistent with this interpretation.
+We extend the analysis of Section~\ref{ssec:doges.centrality} to the \Sexpr{nrow(later_betweenness)} elections held from that of Leonardo Donato to \Sexpr{LAST_ELECTION_YEAR}, using again only the marriages celebrated before the year of each election, going beyond the previous study period since only \Sexpr{sum(later_betweenness$election_year <= LAST_YEAR_UNDER_STUDY)} doges were elected between \Sexpr{DONATO_ELECTION_YEAR} and \Sexpr{LAST_YEAR_UNDER_STUDY}.
+Table~\ref{tab:casenuove.doges.comparison} compares both periods, and Figure~\ref{fig:casenuove.doges.ranks} shows the rank in betweenness of the family of every doge. How brokerage mattered more in this new regime can be observed in the table: before Donato, \Sexpr{doges_among_most_central("betweenness", DEPTH_IN_YEARS, MOST_CENTRAL[2])} of the \Sexpr{nrow(monopoly_elections)} doges came from the ten families with the highest betweenness; since then, \Sexpr{later_doges_among_first("betweenness", DEPTH_IN_YEARS)} of \Sexpr{nrow(later_betweenness)} did.
+The table also shows that the difference between the two periods is significant for both brokerage measures.\footnote{It is also significant with \Sexpr{MONOPOLY_END_YEAR}, the end of the monopoly, as the dividing year ($p = \Sexpr{sprintf("%.3f", shift_p_value("betweenness", MONOPOLY_END_YEAR))}$ for betweenness and $\Sexpr{sprintf("%.3f", shift_p_value("DNSLbetweenness", MONOPOLY_END_YEAR))}$ for DNSLbetweenness), and when only the doges elected after \Sexpr{LAST_YEAR_UNDER_STUDY} are compared with those before Donato ($p = \Sexpr{sprintf("%.3f", after_study_p_value("betweenness"))}$ and $\Sexpr{sprintf("%.3f", after_study_p_value("DNSLbetweenness"))}$). With windows of 50 and 25 years, the doges from the ten families with the highest betweenness are \Sexpr{doges_among_most_central("betweenness", 50, MOST_CENTRAL[2])} and \Sexpr{doges_among_most_central("betweenness", 25, MOST_CENTRAL[2])} of \Sexpr{nrow(monopoly_elections)} before Donato, and \Sexpr{later_doges_among_first("betweenness", 50)} and \Sexpr{later_doges_among_first("betweenness", 25)} of \Sexpr{nrow(later_betweenness)} from then.}
+These central families belonged to both the \emph{grandi curti} and the \emph{longhi}, which suggests that brokerage positions had become more relevant than factional affiliation alone.
 
 In fact, the transition appears to have begun even before the formal end of the monopoly. Leonardo Donato, who belonged to a family with high betweenness centrality at the time, was elected doge on January 10, 1606, six years before Marcantonio Memmo, whose election marked the return of the \emph{longhi}. Donato's election suggests that the growing electoral importance of highly connected brokerage families preceded the formal end of the exclusion of the \emph{longhi}.
 
